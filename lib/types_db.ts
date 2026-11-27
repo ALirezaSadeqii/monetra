@@ -185,39 +185,90 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          demand_id: string | null
           description: string
           id: string
+          investment_id: string | null
+          scholarship_id: string | null
           source_id: string | null
           source_type: string | null
+          stocked_investment_id: string | null
           transaction_date: string
           type: string
           updated_at: string
+          withdrawal_id: string | null
         }
         Insert: {
           amount: number
           created_at?: string
           currency: string
+          demand_id?: string | null
           description: string
           id?: string
+          investment_id?: string | null
+          scholarship_id?: string | null
           source_id?: string | null
           source_type?: string | null
+          stocked_investment_id?: string | null
           transaction_date: string
           type: string
           updated_at?: string
+          withdrawal_id?: string | null
         }
         Update: {
           amount?: number
           created_at?: string
           currency?: string
+          demand_id?: string | null
           description?: string
           id?: string
+          investment_id?: string | null
+          scholarship_id?: string | null
           source_id?: string | null
           source_type?: string | null
+          stocked_investment_id?: string | null
           transaction_date?: string
           type?: string
           updated_at?: string
+          withdrawal_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "transactions_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: true
+            referencedRelation: "demands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_investment_id_fkey"
+            columns: ["investment_id"]
+            isOneToOne: true
+            referencedRelation: "investments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_scholarship_id_fkey"
+            columns: ["scholarship_id"]
+            isOneToOne: true
+            referencedRelation: "scholarships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_stocked_investment_id_fkey"
+            columns: ["stocked_investment_id"]
+            isOneToOne: true
+            referencedRelation: "stocked_investments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_withdrawal_id_fkey"
+            columns: ["withdrawal_id"]
+            isOneToOne: true
+            referencedRelation: "withdrawals"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       withdrawals: {
         Row: {
@@ -297,13 +348,18 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          demand_id: string | null
           description: string
           id: string
+          investment_id: string | null
+          scholarship_id: string | null
           source_id: string | null
           source_type: string | null
+          stocked_investment_id: string | null
           transaction_date: string
           type: string
           updated_at: string
+          withdrawal_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -452,13 +508,18 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          demand_id: string | null
           description: string
           id: string
+          investment_id: string | null
+          scholarship_id: string | null
           source_id: string | null
           source_type: string | null
+          stocked_investment_id: string | null
           transaction_date: string
           type: string
           updated_at: string
+          withdrawal_id: string | null
         }
         SetofOptions: {
           from: "*"

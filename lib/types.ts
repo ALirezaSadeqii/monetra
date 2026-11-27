@@ -8,7 +8,7 @@ export type Json =
 
 export type Currency = 'TRY' | 'USD'
 export type TransactionType = 'income' | 'expense'
-export type SourceType = 'stocked_investment' | 'demand' | 'scholarship' | 'withdrawal' | 'manual'
+export type SourceType = 'stocked_investment' | 'demand' | 'scholarship' | 'withdrawal' | 'investment' | 'manual'
 
 export interface Investment {
   id: string
@@ -76,6 +76,11 @@ export interface Transaction {
   type: TransactionType
   source_type: SourceType | null
   source_id: string | null
+  stocked_investment_id?: string | null
+  demand_id?: string | null
+  scholarship_id?: string | null
+  withdrawal_id?: string | null
+  investment_id?: string | null
   transaction_date: string
   created_at: string
   updated_at: string

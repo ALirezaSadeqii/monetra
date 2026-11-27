@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
 import { todayJalali, isValidJalali, fromJalali, toJalali } from '@/lib/date'
 
 interface JalaliDateInputProps {
@@ -11,18 +11,17 @@ interface JalaliDateInputProps {
   id?: string
 }
 
-const PERSIAN_MONTHS = [
-  'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
-  'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
-]
-
 export function JalaliDateInput({ value, onChange, label, required, id }: JalaliDateInputProps) {
+  const [prevValue, setPrevValue] = useState(value)
   const [inputVal, setInputVal] = useState(value ? toJalali(value) : todayJalali())
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    if (value) setInputVal(toJalali(value))
-  }, [value])
+  if (value !== prevValue) {
+    setPrevValue(value)
+    if (value) {
+      setInputVal(toJalali(value))
+    }
+  }
 
   const handleChange = (raw: string) => {
     // Auto-insert slashes
