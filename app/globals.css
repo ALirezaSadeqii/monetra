@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
+  --bg-base: #080c14;
+  --bg-surface: #0d1526;
+  --bg-card: #111827;
+  --bg-card-hover: #162033;
+  --bg-elevated: #1a2540;
+  --border: #1e2d4a;
+  --border-light: #243355;
+  --text-primary: #f0f4ff;
+  --text-secondary: #8fa3cc;
+  --text-muted: #4d6a99;
+  --accent-blue: #2563eb;
+  --accent-blue-light: #3b82f6;
+  --accent-blue-dim: #1e3a6e;
+  --accent-green: #10b981;
+  --accent-green-dim: #064e3b;
+  --accent-red: #ef4444;
+  --accent-red-dim: #7f1d1d;
+  --accent-gold: #f59e0b;
+  --accent-gold-dim: #451a03;
+  --accent-purple: #8b5cf6;
+  --accent-navy: #0f1e3c;
+}
+
+
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-surface); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Input styles */
+input, select, textarea {
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+  direction: rtl;
+}
+
+/* Number inputs — keep LTR for numbers */
+input[type="number"] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* Transitions */
+.transition-base {
+  transition: all 0.2s ease;
+}
+
+/* Glass card */
+.glass-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Status badge */
+.badge-success {
+  background: color-mix(in srgb, var(--accent-green) 15%, transparent);
+  color: var(--accent-green);
+  border: 1px solid color-mix(in srgb, var(--accent-green) 30%, transparent);
+}
+
+.badge-danger {
+  background: color-mix(in srgb, var(--accent-red) 15%, transparent);
+  color: var(--accent-red);
+  border: 1px solid color-mix(in srgb, var(--accent-red) 30%, transparent);
+}
+
+.badge-warning {
+  background: color-mix(in srgb, var(--accent-gold) 15%, transparent);
+  color: var(--accent-gold);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 30%, transparent);
+}
+
+.badge-blue {
+  background: color-mix(in srgb, var(--accent-blue-light) 15%, transparent);
+  color: var(--accent-blue-light);
+  border: 1px solid color-mix(in srgb, var(--accent-blue-light) 30%, transparent);
+}
+
+/* Recharts RTL fix */
+.recharts-wrapper {
+  direction: ltr;
+}
