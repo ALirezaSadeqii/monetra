@@ -57,7 +57,7 @@ export function WithdrawalsClient({ data }: Props) {
         } else {
           const { error } = await createWithdrawal(payload)
           if (error) { toast.error(error); return }
-          toast.success('برداشت ثبت شد. مبلغ از موجودی کسر شد.')
+          toast.success('برداشت ثبت شد. مبلغ از صندوق جاری کسر شد.')
         }
         setModalOpen(false)
       } catch { toast.error('خطایی رخ داد.') }
@@ -70,7 +70,7 @@ export function WithdrawalsClient({ data }: Props) {
       try {
         const { error } = await deleteWithdrawal(deleteItem.id)
         if (error) { toast.error(error); return }
-        toast.success('برداشت حذف شد. مبلغ به موجودی برگشت.')
+        toast.success('برداشت حذف شد. مبلغ به صندوق جاری برگشت.')
         setDeleteItem(null)
       } catch { toast.error('خطا در حذف.') }
     })
@@ -83,11 +83,11 @@ export function WithdrawalsClient({ data }: Props) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل برداشت (لیر)</div>
+          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل برداشت ها (لیر)</div>
           <div className="text-lg font-bold" style={{ color: 'var(--accent-red)' }}>{formatCurrency(tryTotal, 'TRY')}</div>
         </div>
         <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل برداشت (دلار)</div>
+          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل برداشت ها (دلار)</div>
           <div className="text-lg font-bold" style={{ color: 'var(--accent-red)' }}>{formatCurrency(usdTotal, 'USD')}</div>
         </div>
         <div className="col-span-2 sm:col-span-1 rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
@@ -195,7 +195,7 @@ export function WithdrawalsClient({ data }: Props) {
           </div>
           <JalaliDateInput value={form.date} onChange={d => setForm(f => ({ ...f, date: d }))} label="تاریخ" required />
           <div className="rounded-xl p-3 text-sm" style={{ background: 'color-mix(in srgb, var(--accent-red) 10%, transparent)', color: 'var(--accent-red)', border: '1px solid color-mix(in srgb, var(--accent-red) 20%, transparent)' }}>
-            ⚠ این مبلغ از موجودی فعلی کسر خواهد شد.
+            ⚠ این مبلغ از صندوق جاری کسر خواهد شد.
           </div>
           <div className="flex gap-3 pt-2">
             <Button type="submit" variant="danger" isLoading={isPending} className="flex-1">{editItem ? 'ذخیره' : 'ثبت برداشت'}</Button>
@@ -206,7 +206,7 @@ export function WithdrawalsClient({ data }: Props) {
 
       <ConfirmDialog isOpen={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={handleDelete}
         title="حذف برداشت"
-        message={`آیا از حذف برداشت "${deleteItem?.name}" مطمئن هستید؟ این مبلغ به موجودی برمی‌گردد.`}
+        message={`آیا از حذف برداشت "${deleteItem?.name}" مطمئن هستید؟ این مبلغ به صندوق جاری برمی‌گردد.`}
         isLoading={isPending} />
     </div>
   )

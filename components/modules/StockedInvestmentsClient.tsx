@@ -71,11 +71,11 @@ export function StockedInvestmentsClient({ data }: Props) {
         if (editItem) {
           const { error } = await updateStockedInvestment(editItem.id, payload)
           if (error) { toast.error(error); return }
-          toast.success('سرمایه‌گذاری ویرایش شد.')
+          toast.success('سرمایه stock شده ویرایش شد.')
         } else {
           const { error } = await createStockedInvestment(payload)
           if (error) { toast.error(error); return }
-          toast.success('سرمایه‌گذاری ایجاد شد.')
+          toast.success('سرمایه stock شده ایجاد شد.')
         }
         setModalOpen(false)
       } catch {
@@ -90,7 +90,7 @@ export function StockedInvestmentsClient({ data }: Props) {
       try {
         const { error } = await deleteStockedInvestment(deleteItem.id)
         if (error) { toast.error(error); return }
-        toast.success('سرمایه‌گذاری حذف شد.')
+        toast.success('سرمایه stock شده حذف شد.')
         setDeleteItem(null)
       } catch {
         toast.error('خطا در حذف. لطفاً دوباره تلاش کنید.')
@@ -147,7 +147,7 @@ export function StockedInvestmentsClient({ data }: Props) {
 
       {/* Table */}
       <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-        {filtered.length === 0 ? <EmptyState message="هیچ سرمایه‌گذاری‌ای یافت نشد." /> : (
+        {filtered.length === 0 ? <EmptyState message="هیچ سرمایه stock شده‌ای یافت نشد." /> : (
           <>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full">
@@ -225,7 +225,7 @@ export function StockedInvestmentsClient({ data }: Props) {
         )}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editItem ? 'ویرایش سرمایه‌گذاری' : 'افزودن سرمایه‌گذاری'}>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editItem ? 'ویرایش سرمایه stock شده' : 'افزودن سرمایه stock شده'}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <FormField label="نام شغل" required id="job_name">
             <Input id="job_name" value={form.job_name} onChange={e => setForm(f => ({ ...f, job_name: e.target.value }))} placeholder="نام شغل یا پروژه" required />
@@ -245,7 +245,7 @@ export function StockedInvestmentsClient({ data }: Props) {
           <FormField label="وضعیت" required id="is_released">
             <Select id="is_released" value={form.is_released} onChange={e => setForm(f => ({ ...f, is_released: e.target.value }))}>
               <option value="false">در جریان (بدون تأثیر مالی)</option>
-              <option value="true">آزادشده (به موجودی اضافه می‌شود)</option>
+              <option value="true">آزادشده (به صندوق جاری اضافه می‌شود)</option>
             </Select>
           </FormField>
           <FormField label="یادداشت" id="notes">
@@ -253,7 +253,7 @@ export function StockedInvestmentsClient({ data }: Props) {
           </FormField>
           {form.is_released === 'true' && (
             <div className="rounded-xl p-3 text-sm" style={{ background: 'color-mix(in srgb, var(--accent-green) 10%, transparent)', color: 'var(--accent-green)', border: '1px solid color-mix(in srgb, var(--accent-green) 20%, transparent)' }}>
-              ✓ این مبلغ به موجودی فعلی اضافه خواهد شد.
+              ✓ این مبلغ به صندوق جاری اضافه خواهد شد.
             </div>
           )}
           <div className="flex gap-3 pt-2">
@@ -265,8 +265,8 @@ export function StockedInvestmentsClient({ data }: Props) {
 
       <ConfirmDialog
         isOpen={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={handleDelete}
-        title="حذف سرمایه‌گذاری"
-        message={`آیا از حذف "${deleteItem?.job_name}" مطمئن هستید؟${deleteItem?.is_released ? ' این مبلغ از موجودی کسر خواهد شد.' : ''}`}
+        title="حذف سرمایه stock شده"
+        message={`آیا از حذف "${deleteItem?.job_name}" مطمئن هستید؟${deleteItem?.is_released ? ' این مبلغ از صندوق جاری کسر خواهد شد.' : ''}`}
         isLoading={isPending}
       />
     </div>

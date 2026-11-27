@@ -13,10 +13,10 @@ export default async function CurrentMoneyPage() {
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-          دفتر کل و موجودی فعلی
+          صندوق جاری
         </h2>
         <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-          محاسبه دقیق مانده حساب‌ها و تاریخچه کامل واریز و برداشت‌ها
+          محاسبه دقیق مانده حساب‌ها و تاریخچه کامل واریز و برداشت ها
         </p>
       </div>
       <CurrentMoneyClient initialTransactions={transactions} initialSummaries={summaries} />

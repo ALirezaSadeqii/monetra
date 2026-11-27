@@ -70,10 +70,10 @@ export function InvestmentsClient({ data }: Props) {
       try {
         if (editItem) {
           await updateInvestment(editItem.id, fd)
-          toast.success('سرمایه‌گذاری ویرایش شد.')
+          toast.success('سرمایه گذاری ویرایش شد.')
         } else {
           await createInvestment(fd)
-          toast.success('سرمایه‌گذاری ایجاد شد.')
+          toast.success('سرمایه گذاری ایجاد شد.')
         }
         setModalOpen(false)
       } catch {
@@ -87,7 +87,7 @@ export function InvestmentsClient({ data }: Props) {
     startTransition(async () => {
       try {
         await deleteInvestment(deleteItem.id)
-        toast.success('سرمایه‌گذاری حذف شد.')
+        toast.success('سرمایه گذاری حذف شد.')
         setDeleteItem(null)
       } catch {
         toast.error('خطا در حذف. لطفاً دوباره تلاش کنید.')
@@ -127,7 +127,7 @@ export function InvestmentsClient({ data }: Props) {
       {/* Table */}
       <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
         {filtered.length === 0 ? (
-          <EmptyState message="هیچ سرمایه‌گذاری‌ای یافت نشد." />
+          <EmptyState message="هیچ موردی در صندوق سرمایه گذاری یافت نشد." />
         ) : (
           <>
             {/* Desktop Table */}
@@ -219,7 +219,7 @@ export function InvestmentsClient({ data }: Props) {
       </div>
 
       {/* Modal */}
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editItem ? 'ویرایش سرمایه‌گذاری' : 'افزودن سرمایه‌گذاری'}>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editItem ? 'ویرایش صندوق سرمایه گذاری' : 'افزودن به صندوق سرمایه گذاری'}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <FormField label="نام کار" required id="work_name">
             <Input id="work_name" value={form.work_name} onChange={e => setForm(f => ({ ...f, work_name: e.target.value }))} placeholder="نام کار یا پروژه" required />
@@ -255,7 +255,7 @@ export function InvestmentsClient({ data }: Props) {
         isOpen={!!deleteItem}
         onClose={() => setDeleteItem(null)}
         onConfirm={handleDelete}
-        title="حذف سرمایه‌گذاری"
+        title="حذف از صندوق سرمایه گذاری"
         message={`آیا از حذف "${deleteItem?.work_name}" مطمئن هستید؟`}
         isLoading={isPending}
       />

@@ -8,8 +8,8 @@ export default async function ScholarshipsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>بورسیه دانشگاه</h2>
-        <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>وقتی فروخته شود، مبلغ به موجودی اضافه می‌شود</p>
+        <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>بورس دانشگاه</h2>
+        <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>وقتی فروخته شود، مبلغ به صندوق جاری اضافه می‌شود</p>
       </div>
       <ScholarshipsClient data={data} />
     </div>

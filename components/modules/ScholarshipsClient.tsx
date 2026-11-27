@@ -55,11 +55,11 @@ export function ScholarshipsClient({ data }: Props) {
         if (editItem) {
           const { error } = await updateScholarship(editItem.id, payload)
           if (error) { toast.error(error); return }
-          toast.success('بورسیه ویرایش شد.')
+          toast.success('بورس دانشگاه ویرایش شد.')
         } else {
           const { error } = await createScholarship(payload)
           if (error) { toast.error(error); return }
-          toast.success('بورسیه ایجاد شد.')
+          toast.success('بورس دانشگاه ایجاد شد.')
         }
         setModalOpen(false)
       } catch { toast.error('خطایی رخ داد.') }
@@ -72,7 +72,7 @@ export function ScholarshipsClient({ data }: Props) {
       try {
         const { error } = await deleteScholarship(deleteItem.id)
         if (error) { toast.error(error); return }
-        toast.success('بورسیه حذف شد.')
+        toast.success('بورس دانشگاه حذف شد.')
         setDeleteItem(null)
       } catch { toast.error('خطا در حذف.') }
     })
@@ -120,7 +120,7 @@ export function ScholarshipsClient({ data }: Props) {
       </div>
 
       <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-        {filtered.length === 0 ? <EmptyState message="هیچ بورسیه‌ای یافت نشد." /> : (
+        {filtered.length === 0 ? <EmptyState message="هیچ بورس دانشگاهی یافت نشد." /> : (
           <>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full">
@@ -182,10 +182,10 @@ export function ScholarshipsClient({ data }: Props) {
         )}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editItem ? 'ویرایش بورسیه' : 'افزودن بورسیه'}>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editItem ? 'ویرایش بورس دانشگاه' : 'افزودن بورس دانشگاه'}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <FormField label="توضیحات" required id="description">
-            <Input id="description" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="توضیحات بورسیه..." required />
+            <Input id="description" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="توضیحات بورس دانشگاه..." required />
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="مبلغ" required id="price">
@@ -202,7 +202,7 @@ export function ScholarshipsClient({ data }: Props) {
           <FormField label="وضعیت" required id="is_sold">
             <Select id="is_sold" value={form.is_sold} onChange={e => setForm(f => ({ ...f, is_sold: e.target.value }))}>
               <option value="false">فروخته نشده</option>
-              <option value="true">فروخته شده (به موجودی اضافه می‌شود)</option>
+              <option value="true">فروخته شده (به صندوق جاری اضافه می‌شود)</option>
             </Select>
           </FormField>
           <FormField label="یادداشت" id="notes">
@@ -216,8 +216,8 @@ export function ScholarshipsClient({ data }: Props) {
       </Modal>
 
       <ConfirmDialog isOpen={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={handleDelete}
-        title="حذف بورسیه"
-        message={`آیا از حذف این بورسیه مطمئن هستید؟${deleteItem?.is_sold ? ' این مبلغ از موجودی کسر خواهد شد.' : ''}`}
+        title="حذف بورس دانشگاه"
+        message={`آیا از حذف این بورس دانشگاه مطمئن هستید؟${deleteItem?.is_sold ? ' این مبلغ از صندوق جاری کسر خواهد شد.' : ''}`}
         isLoading={isPending} />
     </div>
   )

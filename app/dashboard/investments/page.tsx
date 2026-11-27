@@ -9,9 +9,9 @@ export default async function InvestmentsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>سرمایه‌گذاری</h2>
+        <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>صندوق سرمایه گذاری</h2>
         <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-          این بخش هیچ تأثیری بر موجودی فعلی ندارد
+          این بخش هیچ تأثیری بر صندوق جاری ندارد
         </p>
       </div>
       <InvestmentsClient data={data} />

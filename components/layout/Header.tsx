@@ -7,12 +7,12 @@ interface HeaderProps {
 
 const pageTitles: Record<string, string> = {
   '/dashboard': 'داشبورد',
-  '/dashboard/investments': 'سرمایه‌گذاری',
-  '/dashboard/stocked-investments': 'سرمایه‌گذاری‌های در جریان',
+  '/dashboard/investments': 'صندوق سرمایه گذاری',
+  '/dashboard/stocked-investments': 'سرمایه stock شده',
   '/dashboard/demands': 'مطالبات',
-  '/dashboard/scholarships': 'بورسیه دانشگاه',
-  '/dashboard/withdrawals': 'برداشت‌ها',
-  '/dashboard/current-money': 'موجودی فعلی',
+  '/dashboard/scholarships': 'بورس دانشگاه',
+  '/dashboard/withdrawals': 'برداشت ها',
+  '/dashboard/current-money': 'صندوق جاری',
 }
 
 export function Header({ title, onMenuClick }: HeaderProps) {

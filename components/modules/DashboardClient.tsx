@@ -71,7 +71,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
             نمای کلی وضعیت مالی
           </h2>
           <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
-            گزارش یکپارچه موجودی‌ها، درآمدها و مصارف
+            گزارش یکپارچه صندوق جاری، درآمدها و مصارف
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                موجودی خالص فعلی
+                موجودی صندوق جاری
               </span>
               <span className="text-xs px-2 py-0.5 rounded-full font-bold" style={{ background: 'var(--accent-blue-dim)', color: 'var(--accent-blue-light)' }}>
                 {selectedCurrency}
@@ -150,7 +150,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
             </div>
           </div>
           <div className="text-[11px] mt-4 pt-2 border-t" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
-            از مطالبات، سرمایه‌گذاری، بورسیه و واریزها
+            از مطالبات، صندوق سرمایه گذاری، سرمایه stock شده، بورس دانشگاه و واریزها
           </div>
         </div>
 
@@ -173,7 +173,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
             </div>
           </div>
           <div className="text-[11px] mt-4 pt-2 border-t" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
-            برداشت‌ها و کسر دستی
+            برداشت ها و کسر دستی
           </div>
         </div>
 

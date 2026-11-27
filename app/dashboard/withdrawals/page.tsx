@@ -8,8 +8,8 @@ export default async function WithdrawalsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>برداشت‌ها</h2>
-        <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>هر برداشت بلافاصله از موجودی کسر می‌شود</p>
+        <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>برداشت ها</h2>
+        <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>هر برداشت بلافاصله از صندوق جاری کسر می‌شود</p>
       </div>
       <WithdrawalsClient data={data} />
     </div>

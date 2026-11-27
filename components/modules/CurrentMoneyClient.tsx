@@ -152,14 +152,16 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
 
   const getSourceLabel = (sourceType: string | null) => {
     switch (sourceType) {
+      case 'investment':
+        return 'صندوق سرمایه گذاری'
       case 'stocked_investment':
-        return 'سرمایه‌گذاری در جریان'
+        return 'سرمایه stock شده'
       case 'demand':
-        return 'مطالبه'
+        return 'مطالبات'
       case 'scholarship':
-        return 'بورسیه دانشگاه'
+        return 'بورس دانشگاه'
       case 'withdrawal':
-        return 'برداشت'
+        return 'برداشت ها'
       case 'manual':
       default:
         return 'ثبت دستی'
@@ -180,7 +182,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              موجودی لیر ترکیه (TRY)
+              موجودی صندوق جاری (TRY)
             </span>
             <span
               className="text-xs px-2.5 py-1 rounded-full font-bold"
@@ -203,7 +205,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
               </span>
             </div>
             <div>
-              <span style={{ color: 'var(--text-muted)' }}>کل برداشت‌ها: </span>
+              <span style={{ color: 'var(--text-muted)' }}>کل برداشت ها: </span>
               <span className="font-semibold text-rose-400 font-mono">
                 {formatCurrency(Number(trySummary.total_expense), 'TRY')}
               </span>
@@ -221,7 +223,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              موجودی دلار آمریکا (USD)
+              موجودی صندوق جاری (USD)
             </span>
             <span
               className="text-xs px-2.5 py-1 rounded-full font-bold"
@@ -244,7 +246,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
               </span>
             </div>
             <div>
-              <span style={{ color: 'var(--text-muted)' }}>کل برداشت‌ها: </span>
+              <span style={{ color: 'var(--text-muted)' }}>کل برداشت ها: </span>
               <span className="font-semibold text-rose-400 font-mono">
                 {formatCurrency(Number(usdSummary.total_expense), 'USD')}
               </span>
@@ -494,8 +496,8 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
                 value={form.type}
                 onChange={e => setForm(f => ({ ...f, type: e.target.value as TransactionType }))}
               >
-                <option value="income">واریز (افزایش موجودی)</option>
-                <option value="expense">برداشت (کاهش موجودی)</option>
+                <option value="income">واریز (افزایش صندوق جاری)</option>
+                <option value="expense">برداشت (کاهش صندوق جاری)</option>
               </Select>
             </FormField>
 
@@ -548,7 +550,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
         onClose={() => setDeleteItem(null)}
         onConfirm={handleDelete}
         title="حذف تراکنش دستی"
-        message={`آیا از حذف تراکنش "${deleteItem?.description}" اطمینان دارید؟ این عمل بر موجودی تأثیر خواهد گذاشت.`}
+        message={`آیا از حذف تراکنش "${deleteItem?.description}" اطمینان دارید؟ این عمل بر صندوق جاری تأثیر خواهد گذاشت.`}
         isLoading={isPending}
       />
     </div>
