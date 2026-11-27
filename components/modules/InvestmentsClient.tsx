@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Modal } from '@/components/ui/Modal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -27,6 +28,7 @@ function defaultForm(): FormData {
 }
 
 export function InvestmentsClient({ data }: Props) {
+  const router = useRouter()
   const [items, setItems] = useState<Investment[]>(data)
   const [modalOpen, setModalOpen] = useState(false)
   const [editItem, setEditItem] = useState<Investment | null>(null)
@@ -35,6 +37,10 @@ export function InvestmentsClient({ data }: Props) {
   const [search, setSearch] = useState('')
   const [filterSettled, setFilterSettled] = useState<'all' | 'done' | 'not_done'>('all')
   const [isPending, startTransition] = useTransition()
+
+  useEffect(() => {
+    setItems(data)
+  }, [data])
 
   const filtered = items.filter(item => {
     const matchSearch = !search || item.work_name.toLowerCase().includes(search.toLowerCase())
@@ -50,6 +56,26 @@ export function InvestmentsClient({ data }: Props) {
     setEditItem(item)
     setForm({ work_name: item.work_name, quantity: String(item.quantity), date: item.date, is_settled: String(item.is_settled), notes: item.notes || '' })
     setModalOpen(true)
+  }
+
+  const handleToggleSettled = (item: Investment) => {
+    startTransition(async () => {
+      try {
+        const nextState = !item.is_settled
+        const fd = new FormData()
+        fd.set('work_name', item.work_name)
+        fd.set('quantity', String(item.quantity))
+        fd.set('date', item.date)
+        fd.set('is_settled', String(nextState))
+        if (item.notes) fd.set('notes', item.notes)
+
+        await updateInvestment(item.id, fd)
+        toast.success(nextState ? 'وضعیت به تسویه شده تغییر یافت.' : 'وضعیت به تسویه نشده تغییر یافت.')
+        router.refresh()
+      } catch {
+        toast.error('خطا در به‌روزرسانی وضعیت.')
+      }
+    })
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -76,6 +102,7 @@ export function InvestmentsClient({ data }: Props) {
           toast.success('سرمایه گذاری ایجاد شد.')
         }
         setModalOpen(false)
+        router.refresh()
       } catch {
         toast.error('خطایی رخ داد. لطفاً دوباره تلاش کنید.')
       }
@@ -89,6 +116,7 @@ export function InvestmentsClient({ data }: Props) {
         await deleteInvestment(deleteItem.id)
         toast.success('سرمایه گذاری حذف شد.')
         setDeleteItem(null)
+        router.refresh()
       } catch {
         toast.error('خطا در حذف. لطفاً دوباره تلاش کنید.')
       }
@@ -135,7 +163,7 @@ export function InvestmentsClient({ data }: Props) {
               <table className="w-full">
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {['نام کار', 'تعداد/مقدار', 'تاریخ', 'وضعیت', 'عملیات'].map(h => (
+                    {['نام کار', 'تعداد/مقدار', 'تاریخ', 'وضعیت (کلیک برای تغییر)', 'عملیات'].map(h => (
                       <th key={h} className="px-4 py-3 text-xs font-semibold text-right" style={{ color: 'var(--text-muted)', background: 'var(--bg-elevated)' }}>
                         {h}
                       </th>
@@ -157,9 +185,17 @@ export function InvestmentsClient({ data }: Props) {
                         {formatJalaliDisplay(item.date)}
                       </td>
                       <td className="px-4 py-3">
-                        <Badge variant={item.is_settled ? 'success' : 'warning'}>
-                          {item.is_settled ? 'تسویه شده' : 'تسویه نشده'}
-                        </Badge>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSettled(item)}
+                          disabled={isPending}
+                          className="cursor-pointer transition-transform active:scale-95 text-right"
+                          title={item.is_settled ? 'کلیک کنید تا به وضعیت تسویه نشده تغییر کند' : 'کلیک کنید تا تسویه شود'}
+                        >
+                          <Badge variant={item.is_settled ? 'success' : 'warning'}>
+                            {item.is_settled ? '✓ تسویه شده' : '○ تسویه نشده'}
+                          </Badge>
+                        </button>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -196,9 +232,15 @@ export function InvestmentsClient({ data }: Props) {
                       <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{item.work_name}</div>
                       {item.notes && <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{item.notes}</div>}
                     </div>
-                    <Badge variant={item.is_settled ? 'success' : 'warning'}>
-                      {item.is_settled ? 'تسویه شده' : 'تسویه نشده'}
-                    </Badge>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSettled(item)}
+                      disabled={isPending}
+                    >
+                      <Badge variant={item.is_settled ? 'success' : 'warning'}>
+                        {item.is_settled ? '✓ تسویه شده' : '○ تسویه نشده'}
+                      </Badge>
+                    </button>
                   </div>
                   <div className="flex items-center justify-between mt-3">
                     <div className="text-xs" style={{ color: 'var(--text-muted)' }}>

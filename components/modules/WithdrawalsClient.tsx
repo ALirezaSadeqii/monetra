@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Modal } from '@/components/ui/Modal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -18,18 +19,23 @@ interface Props { data: Withdrawal[] }
 type FormData = { name: string; reason: string; price: string; currency: string; date: string }
 
 function defaultForm(): FormData {
-  return { name: '', reason: '', price: '', currency: 'TRY', date: todayGregorian() }
+  return { name: '', reason: '', price: '', currency: 'USD', date: todayGregorian() }
 }
 
 export function WithdrawalsClient({ data }: Props) {
-  const [items] = useState<Withdrawal[]>(data)
+  const router = useRouter()
+  const [items, setItems] = useState<Withdrawal[]>(data)
   const [modalOpen, setModalOpen] = useState(false)
   const [editItem, setEditItem] = useState<Withdrawal | null>(null)
   const [deleteItem, setDeleteItem] = useState<Withdrawal | null>(null)
   const [form, setForm] = useState<FormData>(defaultForm())
   const [search, setSearch] = useState('')
-  const [filterCurrency, setFilterCurrency] = useState<'all' | 'TRY' | 'USD'>('all')
+  const [filterCurrency, setFilterCurrency] = useState<'all' | 'USD' | 'TRY'>('all')
   const [isPending, startTransition] = useTransition()
+
+  useEffect(() => {
+    setItems(data)
+  }, [data])
 
   const filtered = items.filter(item => {
     const matchSearch = !search || item.name.toLowerCase().includes(search.toLowerCase()) || item.reason.toLowerCase().includes(search.toLowerCase())
@@ -60,6 +66,7 @@ export function WithdrawalsClient({ data }: Props) {
           toast.success('برداشت ثبت شد. مبلغ از صندوق جاری کسر شد.')
         }
         setModalOpen(false)
+        router.refresh()
       } catch { toast.error('خطایی رخ داد.') }
     })
   }
@@ -72,23 +79,26 @@ export function WithdrawalsClient({ data }: Props) {
         if (error) { toast.error(error); return }
         toast.success('برداشت حذف شد. مبلغ به صندوق جاری برگشت.')
         setDeleteItem(null)
+        router.refresh()
       } catch { toast.error('خطا در حذف.') }
     })
   }
 
-  const tryTotal = filtered.filter(i => i.currency === 'TRY').reduce((s, i) => s + Number(i.price), 0)
+  // USD total first
   const usdTotal = filtered.filter(i => i.currency === 'USD').reduce((s, i) => s + Number(i.price), 0)
+  const tryTotal = filtered.filter(i => i.currency === 'TRY').reduce((s, i) => s + Number(i.price), 0)
 
   return (
     <div className="space-y-4">
+      {/* Stats (USD First) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل برداشت ها (لیر)</div>
-          <div className="text-lg font-bold" style={{ color: 'var(--accent-red)' }}>{formatCurrency(tryTotal, 'TRY')}</div>
-        </div>
         <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل برداشت ها (دلار)</div>
           <div className="text-lg font-bold" style={{ color: 'var(--accent-red)' }}>{formatCurrency(usdTotal, 'USD')}</div>
+        </div>
+        <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل برداشت ها (لیر)</div>
+          <div className="text-lg font-bold" style={{ color: 'var(--accent-red)' }}>{formatCurrency(tryTotal, 'TRY')}</div>
         </div>
         <div className="col-span-2 sm:col-span-1 rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل رکوردها</div>
@@ -103,8 +113,8 @@ export function WithdrawalsClient({ data }: Props) {
         </div>
         <Select value={filterCurrency} onChange={e => setFilterCurrency(e.target.value as typeof filterCurrency)} className="sm:w-28">
           <option value="all">همه ارزها</option>
-          <option value="TRY">لیر (₺)</option>
           <option value="USD">دلار ($)</option>
+          <option value="TRY">لیر (₺)</option>
         </Select>
         <Button onClick={openCreate} variant="primary" className="flex-shrink-0">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
@@ -132,14 +142,14 @@ export function WithdrawalsClient({ data }: Props) {
                         <div className="truncate max-w-xs">{item.reason}</div>
                       </td>
                       <td className="px-4 py-3 text-sm font-mono" style={{ color: 'var(--accent-red)', direction: 'ltr', textAlign: 'right' }}>−{Number(item.price).toLocaleString('fa-IR')}</td>
-                      <td className="px-4 py-3"><Badge variant={item.currency === 'TRY' ? 'warning' : 'blue'}>{item.currency}</Badge></td>
+                      <td className="px-4 py-3"><Badge variant={item.currency === 'USD' ? 'blue' : 'warning'}>{item.currency}</Badge></td>
                       <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-secondary)' }}>{formatJalaliDisplay(item.date)}</td>
                       <td className="px-4 py-3">
                         <div className="flex gap-2">
-                          <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-blue-light)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}>
+                          <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-blue-light)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'} title="ویرایش">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                           </button>
-                          <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-red)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}>
+                          <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-red)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'} title="حذف">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                           </button>
                         </div>
@@ -188,8 +198,8 @@ export function WithdrawalsClient({ data }: Props) {
             </FormField>
             <FormField label="ارز" required id="currency">
               <Select id="currency" value={form.currency} onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}>
-                <option value="TRY">لیر (₺)</option>
                 <option value="USD">دلار ($)</option>
+                <option value="TRY">لیر (₺)</option>
               </Select>
             </FormField>
           </div>

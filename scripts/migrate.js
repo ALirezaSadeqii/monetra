@@ -1,7 +1,6 @@
 const fs = require('fs')
 const path = require('path')
 
-// Optionally load environment variables from .env.local if present and not already set
 try {
   if (process.loadEnvFile) {
     const envPath = path.join(__dirname, '../.env.local')
@@ -13,7 +12,7 @@ try {
   // Ignore if unable to load local env file
 }
 
-async function runMigration() {
+async function runMigrations() {
   const token = process.env.SUPABASE_ACCESS_TOKEN
   const projectRef = process.env.SUPABASE_PROJECT_ID
   if (!token || !projectRef) {
@@ -21,33 +20,41 @@ async function runMigration() {
     process.exitCode = 1
     return
   }
-  const sqlPath = path.join(__dirname, '../supabase/migrations/001_initial_schema.sql')
-  const sql = fs.readFileSync(sqlPath, 'utf8')
 
-  console.log('--- اجرای اسکریپت مایگریشن پایگاه داده Supabase ---')
-  console.log('فایل مایگریشن: supabase/migrations/001_initial_schema.sql')
+  const migrationsDir = path.join(__dirname, '../supabase/migrations')
+  const files = fs.readdirSync(migrationsDir).filter(f => f.endsWith('.sql')).sort()
 
-  try {
-    console.log('در حال ارسال دستورات به Supabase Management API...')
-    const res = await fetch(`https://api.supabase.com/v1/projects/${projectRef}/database/query`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ query: sql })
-    })
+  console.log('--- اجرای اسکریپت مایگریشن‌های پایگاه داده Supabase ---')
 
-    if (!res.ok) {
-      const errText = await res.text()
-      throw new Error(`خطای سرور: ${res.status} - ${errText}`)
+  for (const file of files) {
+    const sqlPath = path.join(migrationsDir, file)
+    const sql = fs.readFileSync(sqlPath, 'utf8')
+    console.log(`\nدر حال اجرای مایگریشن: ${file}...`)
+
+    try {
+      const res = await fetch(`https://api.supabase.com/v1/projects/${projectRef}/database/query`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ query: sql })
+      })
+
+      if (!res.ok) {
+        const errText = await res.text()
+        throw new Error(`خطای سرور: ${res.status} - ${errText}`)
+      }
+
+      console.log(`✓ مایگریشن ${file} با موفقیت اعمال شد.`)
+    } catch (err) {
+      console.error(`خطا در مایگریشن ${file}:`, err.message)
+      process.exitCode = 1
+      return
     }
-
-    console.log('✓ تمام جداول (investments, stocked_investments, demands, scholarships, withdrawals, transactions) با موفقیت ساخته شدند.')
-    console.log('✓ توابع اتمیک تراکنش و محاسبه مانده حساب‌ها مستقر شدند.')
-  } catch (err) {
-    console.error('خطا در اعمال مایگریشن:', err.message)
   }
+
+  console.log('\n✓ تمام مایگریشن‌ها با موفقیت اعمال شدند.')
 }
 
-runMigration()
+runMigrations()

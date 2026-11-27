@@ -14,7 +14,7 @@ import {
   Area,
 } from 'recharts'
 import { formatCurrency, formatCurrencyWithSign } from '@/lib/currency'
-import { formatJalaliDisplay } from '@/lib/date'
+import { formatDateDisplay } from '@/lib/date'
 import { Badge } from '@/components/ui/Badge'
 import type { FinancialSummary, Transaction, Currency } from '@/lib/types'
 
@@ -33,29 +33,30 @@ interface Props {
 }
 
 export function DashboardClient({ summaries, monthlyStats, recentTransactions }: Props) {
-  const [selectedCurrency, setSelectedCurrency] = useState<Currency>('TRY')
+  // Default currency is USD
+  const [selectedCurrency, setSelectedCurrency] = useState<Currency>('USD')
 
-  const trySummary = summaries.find(s => s.currency === 'TRY') || {
-    total_income: 0,
-    total_expense: 0,
-    balance: 0,
-  }
   const usdSummary = summaries.find(s => s.currency === 'USD') || {
     total_income: 0,
     total_expense: 0,
     balance: 0,
   }
+  const trySummary = summaries.find(s => s.currency === 'TRY') || {
+    total_income: 0,
+    total_expense: 0,
+    balance: 0,
+  }
 
-  const currentSummary = selectedCurrency === 'TRY' ? trySummary : usdSummary
+  const currentSummary = selectedCurrency === 'USD' ? usdSummary : trySummary
 
   const chartData = monthlyStats.map(stat => ({
     name: stat.month,
-    درآمد: selectedCurrency === 'TRY' ? stat.try_income : stat.usd_income,
-    هزینه: selectedCurrency === 'TRY' ? stat.try_expense : stat.usd_expense,
+    درآمد: selectedCurrency === 'USD' ? stat.usd_income : stat.try_income,
+    هزینه: selectedCurrency === 'USD' ? stat.usd_expense : stat.try_expense,
     تراز:
-      selectedCurrency === 'TRY'
-        ? stat.try_income - stat.try_expense
-        : stat.usd_income - stat.usd_expense,
+      selectedCurrency === 'USD'
+        ? stat.usd_income - stat.usd_expense
+        : stat.try_income - stat.try_expense,
   }))
 
   const filteredRecent = recentTransactions
@@ -75,18 +76,8 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
           </p>
         </div>
 
-        {/* Currency Toggle */}
+        {/* Currency Toggle with USD first */}
         <div className="flex rounded-xl p-1 border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-          <button
-            onClick={() => setSelectedCurrency('TRY')}
-            className="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-            style={{
-              background: selectedCurrency === 'TRY' ? 'var(--accent-blue)' : 'transparent',
-              color: selectedCurrency === 'TRY' ? '#fff' : 'var(--text-secondary)',
-            }}
-          >
-            لیر ترکیه (₺)
-          </button>
           <button
             onClick={() => setSelectedCurrency('USD')}
             className="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
@@ -96,6 +87,16 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
             }}
           >
             دلار آمریکا ($)
+          </button>
+          <button
+            onClick={() => setSelectedCurrency('TRY')}
+            className="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
+            style={{
+              background: selectedCurrency === 'TRY' ? 'var(--accent-blue)' : 'transparent',
+              color: selectedCurrency === 'TRY' ? '#fff' : 'var(--text-secondary)',
+            }}
+          >
+            لیر ترکیه (₺)
           </button>
         </div>
       </div>
@@ -150,7 +151,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
             </div>
           </div>
           <div className="text-[11px] mt-4 pt-2 border-t" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
-            از مطالبات، صندوق سرمایه گذاری، سرمایه stock شده، بورس دانشگاه و واریزها
+            از مطالبات، سرمایه stock شده، بورس دانشگاه و واریزها
           </div>
         </div>
 
@@ -217,7 +218,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-              مقایسه درآمد و مصارف ({selectedCurrency === 'TRY' ? 'لیر' : 'دلار'})
+              مقایسه درآمد و مصارف ({selectedCurrency === 'USD' ? 'دلار' : 'لیر'})
             </h3>
             <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
               ماه‌های اخیر
@@ -261,7 +262,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-              روند خالص پس‌انداز ماهانه ({selectedCurrency === 'TRY' ? 'لیر' : 'دلار'})
+              روند خالص پس‌انداز ماهانه ({selectedCurrency === 'USD' ? 'دلار' : 'لیر'})
             </h3>
             <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
               جریان نقدینگی
@@ -317,7 +318,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
       >
         <div className="p-4 flex items-center justify-between border-b" style={{ borderColor: 'var(--border)' }}>
           <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-            آخرین تراکنش‌های ثبت‌شده ({selectedCurrency === 'TRY' ? 'لیر' : 'دلار'})
+            آخرین تراکنش‌های ثبت‌شده ({selectedCurrency === 'USD' ? 'دلار' : 'لیر'})
           </h3>
           <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
             نمایش آخرین ۷ مورد
@@ -349,7 +350,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
                         {tx.description}
                       </div>
                       <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                        {formatJalaliDisplay(tx.transaction_date)}
+                        {formatDateDisplay(tx.transaction_date)}
                       </div>
                     </div>
                   </div>

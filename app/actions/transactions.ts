@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { refresh } from 'next/cache'
+import { revalidatePath, refresh } from 'next/cache'
 import type { Transaction, FinancialSummary } from '@/lib/types'
 
 export async function createManualTransaction(data: {
@@ -16,6 +16,7 @@ export async function createManualTransaction(data: {
     p_date: data.date,
   })
   if (error) return { data: null, error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { data: result as Transaction, error: null }
 }
@@ -33,6 +34,7 @@ export async function updateManualTransaction(id: string, data: {
     p_date: data.date,
   })
   if (error) return { data: null, error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { data: result as Transaction, error: null }
 }
@@ -41,6 +43,7 @@ export async function deleteManualTransaction(id: string): Promise<{ error: stri
   const supabase = await createClient()
   const { error } = await supabase.rpc('rpc_delete_manual_transaction', { p_id: id })
   if (error) return { error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { error: null }
 }
@@ -79,16 +82,16 @@ export async function getFinancialSummary(): Promise<FinancialSummary[]> {
     if (error) {
       console.warn('Error fetching financial summary:', error.message)
       return [
-        { currency: 'TRY', total_income: 0, total_expense: 0, balance: 0 },
         { currency: 'USD', total_income: 0, total_expense: 0, balance: 0 },
+        { currency: 'TRY', total_income: 0, total_expense: 0, balance: 0 },
       ]
     }
     return (data || []) as FinancialSummary[]
   } catch (err) {
     console.warn('Network or DB error fetching financial summary:', err)
     return [
-      { currency: 'TRY', total_income: 0, total_expense: 0, balance: 0 },
       { currency: 'USD', total_income: 0, total_expense: 0, balance: 0 },
+      { currency: 'TRY', total_income: 0, total_expense: 0, balance: 0 },
     ]
   }
 }

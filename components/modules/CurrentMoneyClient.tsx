@@ -1,14 +1,15 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Modal } from '@/components/ui/Modal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Badge } from '@/components/ui/Badge'
 import { Button, Input, Select, FormField } from '@/components/ui/FormElements'
-import { JalaliDateInput } from '@/components/ui/JalaliDateInput'
+import { DateInput } from '@/components/ui/DateInput'
 import { EmptyState } from '@/components/ui/LoadingStates'
-import { formatJalaliDisplay, todayGregorian } from '@/lib/date'
+import { formatDateDisplay, todayGregorian } from '@/lib/date'
 import { formatCurrency, formatCurrencyWithSign } from '@/lib/currency'
 import {
   createManualTransaction,
@@ -34,13 +35,14 @@ function defaultForm(): FormData {
   return {
     description: '',
     amount: '',
-    currency: 'TRY',
+    currency: 'USD',
     type: 'income',
     date: todayGregorian(),
   }
 }
 
 export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Props) {
+  const router = useRouter()
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions)
   const [summaries, setSummaries] = useState<FinancialSummary[]>(initialSummaries)
   const [modalOpen, setModalOpen] = useState(false)
@@ -52,13 +54,22 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
   const [filterType, setFilterType] = useState<'all' | TransactionType>('all')
   const [isPending, startTransition] = useTransition()
 
-  // Calculate live balances based on summaries or fallback
-  const trySummary = summaries.find(s => s.currency === 'TRY') || {
+  // Sync state when server data updates
+  useEffect(() => {
+    setTransactions(initialTransactions)
+  }, [initialTransactions])
+
+  useEffect(() => {
+    setSummaries(initialSummaries)
+  }, [initialSummaries])
+
+  // Live summaries (USD first)
+  const usdSummary = summaries.find(s => s.currency === 'USD') || {
     total_income: 0,
     total_expense: 0,
     balance: 0,
   }
-  const usdSummary = summaries.find(s => s.currency === 'USD') || {
+  const trySummary = summaries.find(s => s.currency === 'TRY') || {
     total_income: 0,
     total_expense: 0,
     balance: 0,
@@ -127,6 +138,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
           toast.success('تراکنش دستی با موفقیت ثبت شد.')
         }
         setModalOpen(false)
+        router.refresh()
       } catch {
         toast.error('خطایی در برقراری ارتباط با سرور رخ داد.')
       }
@@ -144,6 +156,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
         }
         toast.success('تراکنش با موفقیت حذف گردید.')
         setDeleteItem(null)
+        router.refresh()
       } catch {
         toast.error('خطا در حذف تراکنش.')
       }
@@ -170,8 +183,49 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
 
   return (
     <div className="space-y-6">
-      {/* Financial Summary Cards */}
+      {/* Financial Summary Cards - USD First */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* USD Card (Primary) */}
+        <div
+          className="rounded-2xl p-5 border relative overflow-hidden"
+          style={{
+            background: 'linear-gradient(135deg, rgba(17,24,39,0.95), rgba(15,30,60,0.85))',
+            borderColor: 'var(--border)',
+          }}
+        >
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              موجودی صندوق جاری (USD)
+            </span>
+            <span
+              className="text-xs px-2.5 py-1 rounded-full font-bold"
+              style={{ background: 'var(--accent-green-dim)', color: 'var(--accent-green)' }}
+            >
+              $ دلار
+            </span>
+          </div>
+          <div
+            className="text-3xl font-extrabold tracking-tight mb-4 font-mono"
+            style={{ color: Number(usdSummary.balance) >= 0 ? '#10b981' : '#ef4444' }}
+          >
+            {formatCurrency(Number(usdSummary.balance), 'USD')}
+          </div>
+          <div className="flex justify-between items-center text-xs pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
+            <div>
+              <span style={{ color: 'var(--text-muted)' }}>کل واریزی‌ها: </span>
+              <span className="font-semibold text-emerald-400 font-mono">
+                {formatCurrency(Number(usdSummary.total_income), 'USD')}
+              </span>
+            </div>
+            <div>
+              <span style={{ color: 'var(--text-muted)' }}>کل برداشت ها: </span>
+              <span className="font-semibold text-rose-400 font-mono">
+                {formatCurrency(Number(usdSummary.total_expense), 'USD')}
+              </span>
+            </div>
+          </div>
+        </div>
+
         {/* TRY Card */}
         <div
           className="rounded-2xl p-5 border relative overflow-hidden"
@@ -212,47 +266,6 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
             </div>
           </div>
         </div>
-
-        {/* USD Card */}
-        <div
-          className="rounded-2xl p-5 border relative overflow-hidden"
-          style={{
-            background: 'linear-gradient(135deg, rgba(17,24,39,0.95), rgba(15,30,60,0.85))',
-            borderColor: 'var(--border)',
-          }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              موجودی صندوق جاری (USD)
-            </span>
-            <span
-              className="text-xs px-2.5 py-1 rounded-full font-bold"
-              style={{ background: 'var(--accent-green-dim)', color: 'var(--accent-green)' }}
-            >
-              $ دلار
-            </span>
-          </div>
-          <div
-            className="text-3xl font-extrabold tracking-tight mb-4 font-mono"
-            style={{ color: Number(usdSummary.balance) >= 0 ? '#10b981' : '#ef4444' }}
-          >
-            {formatCurrency(Number(usdSummary.balance), 'USD')}
-          </div>
-          <div className="flex justify-between items-center text-xs pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>کل واریزی‌ها: </span>
-              <span className="font-semibold text-emerald-400 font-mono">
-                {formatCurrency(Number(usdSummary.total_income), 'USD')}
-              </span>
-            </div>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>کل برداشت ها: </span>
-              <span className="font-semibold text-rose-400 font-mono">
-                {formatCurrency(Number(usdSummary.total_expense), 'USD')}
-              </span>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Toolbar & Filters */}
@@ -282,8 +295,8 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
           className="sm:w-32"
         >
           <option value="all">همه ارزها</option>
-          <option value="TRY">لیر (₺)</option>
           <option value="USD">دلار ($)</option>
+          <option value="TRY">لیر (₺)</option>
         </Select>
 
         <Select
@@ -357,7 +370,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
                           {formatCurrencyWithSign(Number(item.amount), item.currency, item.type)}
                         </td>
                         <td className="px-4 py-3.5">
-                          <Badge variant={item.currency === 'TRY' ? 'warning' : 'blue'}>
+                          <Badge variant={item.currency === 'USD' ? 'blue' : 'warning'}>
                             {item.currency}
                           </Badge>
                         </td>
@@ -367,7 +380,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
                           </Badge>
                         </td>
                         <td className="px-4 py-3.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                          {formatJalaliDisplay(item.transaction_date)}
+                          {formatDateDisplay(item.transaction_date)}
                         </td>
                         <td className="px-4 py-3.5">
                           {isManual ? (
@@ -438,7 +451,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
                           {isIncome ? 'واریز' : 'برداشت'}
                         </Badge>
                         <span style={{ color: 'var(--text-secondary)' }}>
-                          {formatJalaliDisplay(item.transaction_date)}
+                          {formatDateDisplay(item.transaction_date)}
                         </span>
                       </div>
 
@@ -507,8 +520,8 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
                 value={form.currency}
                 onChange={e => setForm(f => ({ ...f, currency: e.target.value as Currency }))}
               >
-                <option value="TRY">لیر ترکیه (₺)</option>
                 <option value="USD">دلار آمریکا ($)</option>
+                <option value="TRY">لیر ترکیه (₺)</option>
               </Select>
             </FormField>
           </div>
@@ -526,7 +539,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
             />
           </FormField>
 
-          <JalaliDateInput
+          <DateInput
             value={form.date}
             onChange={d => setForm(f => ({ ...f, date: d }))}
             label="تاریخ تراکنش"

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Modal } from '@/components/ui/Modal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -18,10 +19,11 @@ interface Props { data: Demand[]; sectionTitle: string; sectionDesc: string; cre
 type FormData = { description: string; price: string; currency: string; date: string; is_settled: string; notes: string }
 
 function defaultForm(): FormData {
-  return { description: '', price: '', currency: 'TRY', date: todayGregorian(), is_settled: 'false', notes: '' }
+  return { description: '', price: '', currency: 'USD', date: todayGregorian(), is_settled: 'false', notes: '' }
 }
 
-export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, settledLabel, notSettledLabel }: Props) {
+export function DemandsClient({ data, sectionTitle, createLabel, settledLabel, notSettledLabel }: Props) {
+  const router = useRouter()
   const [items, setItems] = useState<Demand[]>(data)
   const [modalOpen, setModalOpen] = useState(false)
   const [editItem, setEditItem] = useState<Demand | null>(null)
@@ -29,8 +31,12 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
   const [form, setForm] = useState<FormData>(defaultForm())
   const [search, setSearch] = useState('')
   const [filterSettled, setFilterSettled] = useState<'all' | 'done' | 'not_done'>('all')
-  const [filterCurrency, setFilterCurrency] = useState<'all' | 'TRY' | 'USD'>('all')
+  const [filterCurrency, setFilterCurrency] = useState<'all' | 'USD' | 'TRY'>('all')
   const [isPending, startTransition] = useTransition()
+
+  useEffect(() => {
+    setItems(data)
+  }, [data])
 
   const filtered = items.filter(item => {
     const matchSearch = !search || item.description.toLowerCase().includes(search.toLowerCase())
@@ -44,6 +50,27 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
     setEditItem(item)
     setForm({ description: item.description, price: String(item.price), currency: item.currency, date: item.date, is_settled: String(item.is_settled), notes: item.notes || '' })
     setModalOpen(true)
+  }
+
+  const handleToggleSettled = (item: Demand) => {
+    startTransition(async () => {
+      try {
+        const nextState = !item.is_settled
+        const { error } = await updateDemand(item.id, {
+          description: item.description,
+          price: Number(item.price),
+          currency: item.currency,
+          date: item.date,
+          is_settled: nextState,
+          notes: item.notes || undefined,
+        })
+        if (error) { toast.error(error); return }
+        toast.success(nextState ? 'مطالبه تسویه شد و به صندوق جاری اضافه شد.' : 'مطالبه به وضعیت تسویه نشده بازگشت.')
+        router.refresh()
+      } catch {
+        toast.error('خطا در تغییر وضعیت.')
+      }
+    })
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -62,6 +89,7 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
           toast.success('مطالبه ایجاد شد.')
         }
         setModalOpen(false)
+        router.refresh()
       } catch { toast.error('خطایی رخ داد.') }
     })
   }
@@ -74,23 +102,26 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
         if (error) { toast.error(error); return }
         toast.success('مطالبه حذف شد.')
         setDeleteItem(null)
+        router.refresh()
       } catch { toast.error('خطا در حذف.') }
     })
   }
 
-  const trySettled = filtered.filter(i => i.currency === 'TRY' && i.is_settled).reduce((s, i) => s + Number(i.price), 0)
+  // USD total first
   const usdSettled = filtered.filter(i => i.currency === 'USD' && i.is_settled).reduce((s, i) => s + Number(i.price), 0)
+  const trySettled = filtered.filter(i => i.currency === 'TRY' && i.is_settled).reduce((s, i) => s + Number(i.price), 0)
 
   return (
     <div className="space-y-4">
+      {/* Stats (USD First) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>{settledLabel} (لیر)</div>
-          <div className="text-lg font-bold" style={{ color: 'var(--accent-green)' }}>{formatCurrency(trySettled, 'TRY')}</div>
-        </div>
         <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>{settledLabel} (دلار)</div>
           <div className="text-lg font-bold" style={{ color: 'var(--accent-green)' }}>{formatCurrency(usdSettled, 'USD')}</div>
+        </div>
+        <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>{settledLabel} (لیر)</div>
+          <div className="text-lg font-bold" style={{ color: 'var(--accent-blue-light)' }}>{formatCurrency(trySettled, 'TRY')}</div>
         </div>
         <div className="col-span-2 sm:col-span-1 rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل رکوردها</div>
@@ -110,8 +141,8 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
         </Select>
         <Select value={filterCurrency} onChange={e => setFilterCurrency(e.target.value as typeof filterCurrency)} className="sm:w-28">
           <option value="all">همه ارزها</option>
-          <option value="TRY">لیر (₺)</option>
           <option value="USD">دلار ($)</option>
+          <option value="TRY">لیر (₺)</option>
         </Select>
         <Button onClick={openCreate} variant="primary" className="flex-shrink-0">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
@@ -126,7 +157,7 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
               <table className="w-full">
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {['توضیحات', 'مبلغ', 'ارز', 'تاریخ', 'وضعیت', 'عملیات'].map(h => (
+                    {['توضیحات', 'مبلغ', 'ارز', 'تاریخ', 'وضعیت (کلیک برای تغییر)', 'عملیات'].map(h => (
                       <th key={h} className="px-4 py-3 text-xs font-semibold text-right" style={{ color: 'var(--text-muted)', background: 'var(--bg-elevated)' }}>{h}</th>
                     ))}
                   </tr>
@@ -139,15 +170,27 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
                         {item.notes && <div className="text-xs mt-0.5 truncate max-w-48" style={{ color: 'var(--text-muted)' }}>{item.notes}</div>}
                       </td>
                       <td className="px-4 py-3 text-sm font-mono" style={{ color: item.is_settled ? 'var(--accent-green)' : 'var(--text-secondary)', direction: 'ltr', textAlign: 'right' }}>{Number(item.price).toLocaleString('fa-IR')}</td>
-                      <td className="px-4 py-3"><Badge variant={item.currency === 'TRY' ? 'warning' : 'blue'}>{item.currency}</Badge></td>
+                      <td className="px-4 py-3"><Badge variant={item.currency === 'USD' ? 'blue' : 'warning'}>{item.currency}</Badge></td>
                       <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-secondary)' }}>{formatJalaliDisplay(item.date)}</td>
-                      <td className="px-4 py-3"><Badge variant={item.is_settled ? 'success' : 'neutral'}>{item.is_settled ? settledLabel : notSettledLabel}</Badge></td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSettled(item)}
+                          disabled={isPending}
+                          className="cursor-pointer transition-transform active:scale-95 text-right"
+                          title={item.is_settled ? 'کلیک کنید تا به وضعیت تسویه نشده بازگردد' : 'کلیک کنید تا تسویه شود و به صندوق جاری اضافه گردد'}
+                        >
+                          <Badge variant={item.is_settled ? 'success' : 'neutral'}>
+                            {item.is_settled ? `✓ ${settledLabel}` : `○ ${notSettledLabel}`}
+                          </Badge>
+                        </button>
+                      </td>
                       <td className="px-4 py-3">
                         <div className="flex gap-2">
-                          <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-blue-light)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}>
+                          <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-blue-light)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'} title="ویرایش">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                           </button>
-                          <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-red)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}>
+                          <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-red)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'} title="حذف">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                           </button>
                         </div>
@@ -166,7 +209,13 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
                       <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{item.description}</div>
                       <div className="text-sm font-bold mt-0.5" style={{ color: item.is_settled ? 'var(--accent-green)' : 'var(--text-secondary)' }}>{formatCurrency(Number(item.price), item.currency as 'TRY' | 'USD')}</div>
                     </div>
-                    <Badge variant={item.is_settled ? 'success' : 'neutral'}>{item.is_settled ? settledLabel : notSettledLabel}</Badge>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSettled(item)}
+                      disabled={isPending}
+                    >
+                      <Badge variant={item.is_settled ? 'success' : 'neutral'}>{item.is_settled ? settledLabel : notSettledLabel}</Badge>
+                    </button>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{formatJalaliDisplay(item.date)}</div>
@@ -193,8 +242,8 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
             </FormField>
             <FormField label="ارز" required id="currency">
               <Select id="currency" value={form.currency} onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}>
-                <option value="TRY">لیر (₺)</option>
                 <option value="USD">دلار ($)</option>
+                <option value="TRY">لیر (₺)</option>
               </Select>
             </FormField>
           </div>
@@ -202,12 +251,17 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
           <FormField label="وضعیت" required id="is_settled">
             <Select id="is_settled" value={form.is_settled} onChange={e => setForm(f => ({ ...f, is_settled: e.target.value }))}>
               <option value="false">{notSettledLabel}</option>
-              <option value="true">{settledLabel} (به موجودی اضافه می‌شود)</option>
+              <option value="true">{settledLabel} (به صندوق جاری اضافه می‌شود)</option>
             </Select>
           </FormField>
           <FormField label="یادداشت" id="notes">
             <Textarea id="notes" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="یادداشت اختیاری..." rows={3} />
           </FormField>
+          {form.is_settled === 'true' && (
+            <div className="rounded-xl p-3 text-sm" style={{ background: 'color-mix(in srgb, var(--accent-green) 10%, transparent)', color: 'var(--accent-green)', border: '1px solid color-mix(in srgb, var(--accent-green) 20%, transparent)' }}>
+              ✓ این مبلغ به عنوان تراکنش دریافتی به صندوق جاری اضافه خواهد شد.
+            </div>
+          )}
           <div className="flex gap-3 pt-2">
             <Button type="submit" variant="primary" isLoading={isPending} className="flex-1">{editItem ? 'ذخیره' : 'افزودن'}</Button>
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="flex-1">انصراف</Button>
@@ -218,7 +272,7 @@ export function DemandsClient({ data, sectionTitle, sectionDesc, createLabel, se
       <ConfirmDialog
         isOpen={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={handleDelete}
         title={`حذف ${sectionTitle}`}
-        message={`آیا از حذف این رکورد مطمئن هستید؟${deleteItem?.is_settled ? ' این مبلغ از موجودی کسر خواهد شد.' : ''}`}
+        message={`آیا از حذف این رکورد مطمئن هستید؟${deleteItem?.is_settled ? ' این مبلغ از صندوق جاری کسر خواهد شد.' : ''}`}
         isLoading={isPending}
       />
     </div>

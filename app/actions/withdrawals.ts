@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { refresh } from 'next/cache'
+import { revalidatePath, refresh } from 'next/cache'
 import type { Withdrawal } from '@/lib/types'
 
 export async function createWithdrawal(data: {
@@ -16,6 +16,7 @@ export async function createWithdrawal(data: {
     p_date: data.date,
   })
   if (error) return { data: null, error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { data: result as Withdrawal, error: null }
 }
@@ -33,6 +34,7 @@ export async function updateWithdrawal(id: string, data: {
     p_date: data.date,
   })
   if (error) return { data: null, error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { data: result as Withdrawal, error: null }
 }
@@ -41,6 +43,7 @@ export async function deleteWithdrawal(id: string): Promise<{ error: string | nu
   const supabase = await createClient()
   const { error } = await supabase.rpc('rpc_delete_withdrawal', { p_id: id })
   if (error) return { error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { error: null }
 }

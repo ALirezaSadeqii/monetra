@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { refresh } from 'next/cache'
+import { revalidatePath, refresh } from 'next/cache'
 import type { Scholarship } from '@/lib/types'
 
 export async function createScholarship(data: {
@@ -17,6 +17,7 @@ export async function createScholarship(data: {
     p_notes: data.notes || null,
   })
   if (error) return { data: null, error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { data: result as Scholarship, error: null }
 }
@@ -35,6 +36,7 @@ export async function updateScholarship(id: string, data: {
     p_notes: data.notes || null,
   })
   if (error) return { data: null, error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { data: result as Scholarship, error: null }
 }
@@ -43,6 +45,7 @@ export async function deleteScholarship(id: string): Promise<{ error: string | n
   const supabase = await createClient()
   const { error } = await supabase.rpc('rpc_delete_scholarship', { p_id: id })
   if (error) return { error: error.message }
+  revalidatePath('/dashboard', 'layout')
   refresh()
   return { error: null }
 }
