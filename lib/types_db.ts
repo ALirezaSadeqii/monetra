@@ -75,6 +75,18 @@ export type Database = {
         }
         Relationships: []
       }
+      heartbeat: {
+        Row: {
+          last_ping: string
+        }
+        Insert: {
+          last_ping?: string
+        }
+        Update: {
+          last_ping?: string
+        }
+        Relationships: []
+      }
       investments: {
         Row: {
           created_at: string

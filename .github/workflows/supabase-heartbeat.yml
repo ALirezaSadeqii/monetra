@@ -1,0 +1,46 @@
+name: Supabase Heartbeat
+
+on:
+  schedule:
+    # Run every 2 days at 00:00 UTC to prevent Supabase free-tier pausing
+    - cron: '0 0 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update heartbeat row
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Error: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY secrets must be set."
+            exit 1
+          fi
+
+          BASE_URL="${SUPABASE_URL%/}"
+          NOW=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          RESPONSE=$(curl --fail-with-body -sS -X PATCH \
+            "${BASE_URL}/rest/v1/heartbeat?last_ping=not.is.null" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=representation" \
+            -d "{\"last_ping\":\"${NOW}\"}")
+
+          echo "Heartbeat updated: ${RESPONSE}"
+
+          if [ "${RESPONSE}" = "[]" ]; then
+            echo "No existing heartbeat row found; inserting one..."
+            INSERT_RESPONSE=$(curl --fail-with-body -sS -X POST \
+              "${BASE_URL}/rest/v1/heartbeat" \
+              -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Content-Type: application/json" \
+              -H "Prefer: return=representation" \
+              -d "{\"last_ping\":\"${NOW}\"}")
+            echo "Heartbeat inserted: ${INSERT_RESPONSE}"
+          fi
