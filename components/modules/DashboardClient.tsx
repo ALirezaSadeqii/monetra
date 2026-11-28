@@ -199,8 +199,8 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
                     Math.round(
                       (Number(currentSummary.balance) / Number(currentSummary.total_income)) * 100
                     )
-                  )}٪`
-                : '۰٪'}
+                  )}%`
+                : '0%'}
             </div>
           </div>
           <div className="text-[11px] mt-4 pt-2 border-t" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
@@ -321,7 +321,7 @@ export function DashboardClient({ summaries, monthlyStats, recentTransactions }:
             آخرین تراکنش‌های ثبت‌شده ({selectedCurrency === 'USD' ? 'دلار' : 'لیر'})
           </h3>
           <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-            نمایش آخرین ۷ مورد
+            نمایش آخرین 7 مورد
           </span>
         </div>
 

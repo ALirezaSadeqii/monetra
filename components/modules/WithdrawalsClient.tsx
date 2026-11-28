@@ -158,7 +158,7 @@ export function WithdrawalsClient({ data }: Props) {
                       <td className="px-4 py-3 text-sm max-w-xs" style={{ color: 'var(--text-secondary)' }}>
                         <div className="truncate max-w-xs">{item.reason}</div>
                       </td>
-                      <td className="px-4 py-3 text-sm font-mono" style={{ color: 'var(--accent-red)', direction: 'ltr', textAlign: 'right' }}>−{Number(item.price).toLocaleString('fa-IR')}</td>
+                      <td className="px-4 py-3 text-sm font-mono" style={{ color: 'var(--accent-red)', direction: 'ltr', textAlign: 'right' }}>−{Number(item.price).toLocaleString('en-US')}</td>
                       <td className="px-4 py-3"><Badge variant={item.currency === 'USD' ? 'blue' : 'warning'}>{item.currency}</Badge></td>
                       <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-secondary)' }}>{formatJalaliDisplay(item.date)}</td>
                       <td className="px-4 py-3">
@@ -212,7 +212,7 @@ export function WithdrawalsClient({ data }: Props) {
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="مبلغ" required id="price">
-              <Input id="price" type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="۰" step="any" min="0" required />
+              <Input id="price" type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="0" step="any" min="0" required />
             </FormField>
             <FormField label="ارز" required id="currency">
               <Select id="currency" value={form.currency} onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}>

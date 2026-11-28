@@ -212,7 +212,7 @@ export function StockedInvestmentsClient({ data }: Props) {
                         {item.notes && <div className="text-xs mt-0.5 truncate max-w-48" style={{ color: 'var(--text-muted)' }}>{item.notes}</div>}
                       </td>
                       <td className="px-4 py-3 text-sm font-mono" style={{ color: item.is_released ? 'var(--accent-green)' : 'var(--text-secondary)', direction: 'ltr', textAlign: 'right' }}>
-                        {Number(item.price).toLocaleString('fa-IR')}
+                        {Number(item.price).toLocaleString('en-US')}
                       </td>
                       <td className="px-4 py-3">
                         <Badge variant={item.currency === 'USD' ? 'blue' : 'warning'}>{item.currency}</Badge>
@@ -295,7 +295,7 @@ export function StockedInvestmentsClient({ data }: Props) {
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="مبلغ" required id="price">
-              <Input id="price" type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="۰" step="any" min="0" required />
+              <Input id="price" type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="0" step="any" min="0" required />
             </FormField>
             <FormField label="ارز" required id="currency">
               <Select id="currency" value={form.currency} onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}>

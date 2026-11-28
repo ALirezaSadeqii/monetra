@@ -185,7 +185,7 @@ export function DemandsClient({ data, sectionTitle, createLabel, settledLabel, n
                         <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{item.description}</div>
                         {item.notes && <div className="text-xs mt-0.5 truncate max-w-48" style={{ color: 'var(--text-muted)' }}>{item.notes}</div>}
                       </td>
-                      <td className="px-4 py-3 text-sm font-mono" style={{ color: item.is_settled ? 'var(--accent-green)' : 'var(--text-secondary)', direction: 'ltr', textAlign: 'right' }}>{Number(item.price).toLocaleString('fa-IR')}</td>
+                      <td className="px-4 py-3 text-sm font-mono" style={{ color: item.is_settled ? 'var(--accent-green)' : 'var(--text-secondary)', direction: 'ltr', textAlign: 'right' }}>{Number(item.price).toLocaleString('en-US')}</td>
                       <td className="px-4 py-3"><Badge variant={item.currency === 'USD' ? 'blue' : 'warning'}>{item.currency}</Badge></td>
                       <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-secondary)' }}>{formatJalaliDisplay(item.date)}</td>
                       <td className="px-4 py-3">
@@ -255,7 +255,7 @@ export function DemandsClient({ data, sectionTitle, createLabel, settledLabel, n
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="مبلغ" required id="price">
-              <Input id="price" type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="۰" step="any" min="0" required />
+              <Input id="price" type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="0" step="any" min="0" required />
             </FormField>
             <FormField label="ارز" required id="currency">
               <Select id="currency" value={form.currency} onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}>

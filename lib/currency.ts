@@ -4,7 +4,7 @@ import type { Currency } from './types'
  * Format a number as Persian currency
  */
 export function formatCurrency(amount: number, currency: Currency): string {
-  const formatted = new Intl.NumberFormat('fa-IR', {
+  const formatted = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(Math.abs(amount))

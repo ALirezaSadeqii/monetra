@@ -550,7 +550,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
               type="number"
               value={form.amount}
               onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
-              placeholder="۰"
+              placeholder="0"
               step="any"
               min="0"
               required

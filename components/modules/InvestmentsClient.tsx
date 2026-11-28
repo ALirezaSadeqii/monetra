@@ -195,7 +195,7 @@ export function InvestmentsClient({ data }: Props) {
                         {item.notes && <div className="text-xs mt-0.5 truncate max-w-48" style={{ color: 'var(--text-muted)' }}>{item.notes}</div>}
                       </td>
                       <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-secondary)', direction: 'ltr', textAlign: 'right' }}>
-                        {Number(item.quantity).toLocaleString('fa-IR')}
+                        {Number(item.quantity).toLocaleString('en-US')}
                       </td>
                       <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
                         {formatJalaliDisplay(item.date)}
@@ -263,7 +263,7 @@ export function InvestmentsClient({ data }: Props) {
                     <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                       <span>{formatJalaliDisplay(item.date)}</span>
                       <span className="mx-2">·</span>
-                      <span>{Number(item.quantity).toLocaleString('fa-IR')}</span>
+                      <span>{Number(item.quantity).toLocaleString('en-US')}</span>
                     </div>
                     <div className="flex gap-2">
                       <button onClick={() => openEdit(item)} className="px-3 py-1.5 rounded-lg text-xs" style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>ویرایش</button>
@@ -285,7 +285,7 @@ export function InvestmentsClient({ data }: Props) {
           </FormField>
 
           <FormField label="تعداد / مقدار" required id="quantity">
-            <Input id="quantity" type="number" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))} placeholder="۰" step="any" min="0" required />
+            <Input id="quantity" type="number" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))} placeholder="0" step="any" min="0" required />
           </FormField>
 
           <JalaliDateInput value={form.date} onChange={d => setForm(f => ({ ...f, date: d }))} label="تاریخ" required />
