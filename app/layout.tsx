@@ -3,8 +3,8 @@ import { Toaster } from 'react-hot-toast'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'مدیریت مالی',
-  description: 'سیستم مدیریت مالی شخصی',
+  title: 'مدیریت همراه دانشجو',
+  description: 'مدیریت همراه دانشجو — سیستم جامع مدیریت مالی',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

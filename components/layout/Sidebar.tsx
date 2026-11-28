@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { logoutAction } from '@/app/actions/auth'
+import { AppLogo } from '@/components/ui/AppLogo'
 
 const navItems = [
   {
@@ -109,15 +110,10 @@ export function Sidebar({ userEmail, isOpen, onClose }: SidebarProps) {
       >
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: '1px solid var(--border)' }}>
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl flex-shrink-0"
-            style={{ background: 'var(--accent-blue-dim)', border: '1px solid var(--accent-blue)' }}>
-            <svg className="w-5 h-5" style={{ color: 'var(--accent-blue-light)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
+          <AppLogo size={40} className="flex-shrink-0 rounded-xl shadow-sm" />
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>مدیریت مالی</div>
-            <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>سیستم مالی شخصی</div>
+            <div className="text-sm font-bold truncate" style={{ color: 'var(--text-primary)' }}>مدیریت همراه دانشجو</div>
+            <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>سیستم مدیریت مالی</div>
           </div>
           <button onClick={onClose} className="lg:hidden p-1 rounded" style={{ color: 'var(--text-muted)' }}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
