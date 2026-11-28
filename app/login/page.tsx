@@ -90,6 +90,11 @@ export default function LoginPage() {
               />
             </div>
 
+            <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer select-none">
+              <input type="checkbox" name="remember" defaultChecked className="w-4 h-4 rounded accent-indigo-500" />
+              مرا به خاطر بسپار
+            </label>
+
             {state.error && (
               <div className="rounded-xl px-4 py-3 text-sm bg-red-500/10 text-red-400 border border-red-500/30">
                 {state.error}
