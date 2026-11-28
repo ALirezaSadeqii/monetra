@@ -3,6 +3,7 @@
 import { useState, useTransition, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
+import { useSelection, SelectBar, RowCheck, SelectAllCheck } from '@/components/ui/BulkSelect'
 import { Modal } from '@/components/ui/Modal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Badge } from '@/components/ui/Badge'
@@ -82,6 +83,22 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
     const matchType = filterType === 'all' || t.type === filterType
     return matchSearch && matchCurrency && matchType
   })
+
+  const sel = useSelection(filtered.filter(i => i.source_type === 'manual').map(i => i.id))
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const handleBulkDelete = () => {
+    const list = [...sel.selected]
+    startTransition(async () => {
+      try {
+        const results = await Promise.all(list.map(id => deleteManualTransaction(id)))
+        const failed = results.filter(r => r.error).length
+        if (failed) toast.error(`${failed} مورد حذف نشد.`)
+        else toast.success(`${list.length} مورد حذف شد.`)
+        sel.clear()
+        setBulkOpen(false)
+      } catch { toast.error('خطا در حذف گروهی.') }
+    })
+  }
 
   const openCreate = () => {
     setEditItem(null)
@@ -326,6 +343,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
               <table className="w-full">
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                    <th className="px-3 py-3 w-10" style={{ background: 'var(--bg-elevated)' }}><SelectAllCheck sel={sel} /></th>
                     {['شرح تراکنش', 'دسته‌بندی مبدا', 'مبلغ', 'ارز', 'نوع', 'تاریخ', 'عملیات'].map(h => (
                       <th
                         key={h}
@@ -347,6 +365,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
                         style={{ borderBottom: i < filtered.length - 1 ? '1px solid var(--border)' : 'none' }}
                         className="hover:bg-white/[0.02] transition-colors"
                       >
+                      <td className="px-3 py-3 w-10">{isManual ? <RowCheck sel={sel} id={item.id} /> : null}</td>
                         <td className="px-4 py-3.5">
                           <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                             {item.description}
@@ -421,11 +440,12 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
 
             {/* Mobile Responsive Cards */}
             <div className="md:hidden divide-y" style={{ borderColor: 'var(--border)' }}>
+              <div className="px-4 py-2 flex items-center gap-3 text-xs" style={{ color: 'var(--text-muted)', background: 'var(--bg-elevated)' }}><SelectAllCheck sel={sel} /> انتخاب همه</div>
               {filtered.map(item => {
                 const isIncome = item.type === 'income'
                 const isManual = item.source_type === 'manual'
                 return (
-                  <div key={item.id} className="p-4 space-y-2">
+                  <div key={item.id} className="p-4 space-y-2 pr-12 relative">{isManual && <div className="absolute right-3 top-4"><RowCheck sel={sel} id={item.id} /></div>}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
@@ -556,6 +576,13 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
       </Modal>
 
       {/* Delete Confirmation */}
+      <SelectBar sel={sel} onDelete={() => setBulkOpen(true)} />
+      <ConfirmDialog
+        isOpen={bulkOpen} onClose={() => setBulkOpen(false)} onConfirm={handleBulkDelete}
+        title="حذف گروهی"
+        message={`آیا از حذف ${sel.selected.size} مورد انتخاب‌شده مطمئن هستید؟ این عمل قابل بازگشت نیست.`}
+        isLoading={isPending}
+      />
       <ConfirmDialog
         isOpen={!!deleteItem}
         onClose={() => setDeleteItem(null)}

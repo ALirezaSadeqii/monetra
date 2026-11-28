@@ -13,8 +13,8 @@ export default function LoginPage() {
   const [state, formAction, isPending] = useActionState(loginAction, initialState)
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#05050f]">
-      <div className="w-full max-w-4xl grid md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl bg-[#0c0c1d] border border-white/10 min-h-[560px]">
+    <div className="min-h-screen flex items-center justify-center p-6 sm:p-12 bg-[#05050f]">
+      <div className="w-full max-w-3xl grid md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl bg-[#0c0c1d] border border-white/10 min-h-[480px]">
         {/* Decorative panel */}
         <div className="relative hidden md:flex items-center p-12 overflow-hidden" style={{ background: NAVY }}>
           <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" aria-hidden>

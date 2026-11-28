@@ -24,8 +24,13 @@ export async function middleware(request: NextRequest) {
           response = NextResponse.next({
             request,
           })
+          const remember = request.cookies.get('remember')?.value !== '0'
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
+            response.cookies.set(
+              name,
+              value,
+              remember || !value ? options : { ...options, maxAge: undefined, expires: undefined }
+            )
           )
         },
       },

@@ -3,6 +3,7 @@
 import { useState, useTransition, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
+import { useSelection, SelectBar, RowCheck, SelectAllCheck } from '@/components/ui/BulkSelect'
 import { Modal } from '@/components/ui/Modal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Badge } from '@/components/ui/Badge'
@@ -42,6 +43,22 @@ export function WithdrawalsClient({ data }: Props) {
     const matchCurrency = filterCurrency === 'all' || item.currency === filterCurrency
     return matchSearch && matchCurrency
   })
+
+  const sel = useSelection(filtered.map(i => i.id))
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const handleBulkDelete = () => {
+    const list = [...sel.selected]
+    startTransition(async () => {
+      try {
+        const results = await Promise.all(list.map(id => deleteWithdrawal(id)))
+        const failed = results.filter(r => r.error).length
+        if (failed) toast.error(`${failed} مورد حذف نشد.`)
+        else toast.success(`${list.length} مورد حذف شد.`)
+        sel.clear()
+        setBulkOpen(false)
+      } catch { toast.error('خطا در حذف گروهی.') }
+    })
+  }
 
   const openCreate = () => { setEditItem(null); setForm(defaultForm()); setModalOpen(true) }
   const openEdit = (item: Withdrawal) => {
@@ -127,6 +144,7 @@ export function WithdrawalsClient({ data }: Props) {
               <table className="w-full">
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                    <th className="px-3 py-3 w-10" style={{ background: 'var(--bg-elevated)' }}><SelectAllCheck sel={sel} /></th>
                     {['نام', 'دلیل', 'مبلغ', 'ارز', 'تاریخ', 'عملیات'].map(h => (
                       <th key={h} className="px-4 py-3 text-xs font-semibold text-right" style={{ color: 'var(--text-muted)', background: 'var(--bg-elevated)' }}>{h}</th>
                     ))}
@@ -135,6 +153,7 @@ export function WithdrawalsClient({ data }: Props) {
                 <tbody>
                   {filtered.map((item, i) => (
                     <tr key={item.id} style={{ borderBottom: i < filtered.length - 1 ? '1px solid var(--border)' : 'none' }} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="px-3 py-3 w-10"><RowCheck sel={sel} id={item.id} /></td>
                       <td className="px-4 py-3 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{item.name}</td>
                       <td className="px-4 py-3 text-sm max-w-xs" style={{ color: 'var(--text-secondary)' }}>
                         <div className="truncate max-w-xs">{item.reason}</div>
@@ -159,8 +178,9 @@ export function WithdrawalsClient({ data }: Props) {
             </div>
 
             <div className="md:hidden divide-y" style={{ borderColor: 'var(--border)' }}>
+              <div className="px-4 py-2 flex items-center gap-3 text-xs" style={{ color: 'var(--text-muted)', background: 'var(--bg-elevated)' }}><SelectAllCheck sel={sel} /> انتخاب همه</div>
               {filtered.map(item => (
-                <div key={item.id} className="p-4">
+                <div key={item.id} className="p-4 pr-12 relative"><div className="absolute right-3 top-4"><RowCheck sel={sel} id={item.id} /></div>
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <div>
                       <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{item.name}</div>
@@ -212,6 +232,13 @@ export function WithdrawalsClient({ data }: Props) {
         </form>
       </Modal>
 
+      <SelectBar sel={sel} onDelete={() => setBulkOpen(true)} />
+      <ConfirmDialog
+        isOpen={bulkOpen} onClose={() => setBulkOpen(false)} onConfirm={handleBulkDelete}
+        title="حذف گروهی"
+        message={`آیا از حذف ${sel.selected.size} مورد انتخاب‌شده مطمئن هستید؟ این عمل قابل بازگشت نیست.`}
+        isLoading={isPending}
+      />
       <ConfirmDialog isOpen={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={handleDelete}
         title="حذف برداشت"
         message={`آیا از حذف برداشت "${deleteItem?.name}" مطمئن هستید؟ این مبلغ به صندوق جاری برمی‌گردد.`}
