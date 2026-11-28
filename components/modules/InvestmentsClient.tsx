@@ -71,7 +71,6 @@ export function InvestmentsClient({ data }: Props) {
 
         await updateInvestment(item.id, fd)
         toast.success(nextState ? 'وضعیت به تسویه شده تغییر یافت.' : 'وضعیت به تسویه نشده تغییر یافت.')
-        router.refresh()
       } catch {
         toast.error('خطا در به‌روزرسانی وضعیت.')
       }
@@ -102,7 +101,6 @@ export function InvestmentsClient({ data }: Props) {
           toast.success('سرمایه گذاری ایجاد شد.')
         }
         setModalOpen(false)
-        router.refresh()
       } catch {
         toast.error('خطایی رخ داد. لطفاً دوباره تلاش کنید.')
       }
@@ -116,7 +114,6 @@ export function InvestmentsClient({ data }: Props) {
         await deleteInvestment(deleteItem.id)
         toast.success('سرمایه گذاری حذف شد.')
         setDeleteItem(null)
-        router.refresh()
       } catch {
         toast.error('خطا در حذف. لطفاً دوباره تلاش کنید.')
       }

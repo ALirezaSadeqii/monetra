@@ -71,7 +71,6 @@ export function StockedInvestmentsClient({ data }: Props) {
         })
         if (error) { toast.error(error); return }
         toast.success(nextState ? 'سرمایه آزاد شد و به صندوق جاری اضافه شد.' : 'سرمایه از وضعیت آزادشده خارج شد.')
-        router.refresh()
       } catch {
         toast.error('خطا در تغییر وضعیت.')
       }
@@ -105,7 +104,6 @@ export function StockedInvestmentsClient({ data }: Props) {
           toast.success('سرمایه stock شده ایجاد شد.')
         }
         setModalOpen(false)
-        router.refresh()
       } catch {
         toast.error('خطایی رخ داد. لطفاً دوباره تلاش کنید.')
       }
@@ -120,7 +118,6 @@ export function StockedInvestmentsClient({ data }: Props) {
         if (error) { toast.error(error); return }
         toast.success('سرمایه stock شده حذف شد.')
         setDeleteItem(null)
-        router.refresh()
       } catch {
         toast.error('خطا در حذف. لطفاً دوباره تلاش کنید.')
       }

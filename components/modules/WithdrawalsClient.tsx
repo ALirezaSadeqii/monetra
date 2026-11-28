@@ -66,7 +66,6 @@ export function WithdrawalsClient({ data }: Props) {
           toast.success('برداشت ثبت شد. مبلغ از صندوق جاری کسر شد.')
         }
         setModalOpen(false)
-        router.refresh()
       } catch { toast.error('خطایی رخ داد.') }
     })
   }
@@ -79,7 +78,6 @@ export function WithdrawalsClient({ data }: Props) {
         if (error) { toast.error(error); return }
         toast.success('برداشت حذف شد. مبلغ به صندوق جاری برگشت.')
         setDeleteItem(null)
-        router.refresh()
       } catch { toast.error('خطا در حذف.') }
     })
   }

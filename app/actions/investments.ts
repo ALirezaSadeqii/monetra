@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath, refresh } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 import type { Investment } from '@/lib/types'
 
 export async function createInvestment(formData: FormData) {
@@ -19,7 +19,6 @@ export async function createInvestment(formData: FormData) {
 
   if (error) throw new Error(error.message)
   revalidatePath('/dashboard', 'layout')
-  refresh()
 }
 
 export async function updateInvestment(id: string, formData: FormData) {
@@ -37,7 +36,6 @@ export async function updateInvestment(id: string, formData: FormData) {
 
   if (error) throw new Error(error.message)
   revalidatePath('/dashboard', 'layout')
-  refresh()
 }
 
 export async function deleteInvestment(id: string) {
@@ -48,7 +46,6 @@ export async function deleteInvestment(id: string) {
   const { error } = await supabase.from('investments').delete().eq('id', id)
   if (error) throw new Error(error.message)
   revalidatePath('/dashboard', 'layout')
-  refresh()
 }
 
 export async function getInvestments(): Promise<Investment[]> {

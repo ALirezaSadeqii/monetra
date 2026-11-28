@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath, refresh } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 import type { Transaction, FinancialSummary } from '@/lib/types'
 
 export async function createManualTransaction(data: {
@@ -17,7 +17,6 @@ export async function createManualTransaction(data: {
   })
   if (error) return { data: null, error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { data: result as Transaction, error: null }
 }
 
@@ -35,7 +34,6 @@ export async function updateManualTransaction(id: string, data: {
   })
   if (error) return { data: null, error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { data: result as Transaction, error: null }
 }
 
@@ -44,7 +42,6 @@ export async function deleteManualTransaction(id: string): Promise<{ error: stri
   const { error } = await supabase.rpc('rpc_delete_manual_transaction', { p_id: id })
   if (error) return { error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { error: null }
 }
 

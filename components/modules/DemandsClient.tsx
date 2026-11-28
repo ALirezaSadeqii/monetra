@@ -66,7 +66,6 @@ export function DemandsClient({ data, sectionTitle, createLabel, settledLabel, n
         })
         if (error) { toast.error(error); return }
         toast.success(nextState ? 'مطالبه تسویه شد و به صندوق جاری اضافه شد.' : 'مطالبه به وضعیت تسویه نشده بازگشت.')
-        router.refresh()
       } catch {
         toast.error('خطا در تغییر وضعیت.')
       }
@@ -89,7 +88,6 @@ export function DemandsClient({ data, sectionTitle, createLabel, settledLabel, n
           toast.success('مطالبه ایجاد شد.')
         }
         setModalOpen(false)
-        router.refresh()
       } catch { toast.error('خطایی رخ داد.') }
     })
   }
@@ -102,7 +100,6 @@ export function DemandsClient({ data, sectionTitle, createLabel, settledLabel, n
         if (error) { toast.error(error); return }
         toast.success('مطالبه حذف شد.')
         setDeleteItem(null)
-        router.refresh()
       } catch { toast.error('خطا در حذف.') }
     })
   }

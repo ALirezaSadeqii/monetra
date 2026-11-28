@@ -7,10 +7,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   let userEmail = 'مدیر سیستم'
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (user?.email) {
-      userEmail = user.email
-    }
+    const { data } = await supabase.auth.getClaims()
+    const email = data?.claims?.email as string | undefined
+    if (email) userEmail = email
   } catch {
     // If not authenticated or during dev preview, fallback gracefully
   }

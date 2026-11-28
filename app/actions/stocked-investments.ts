@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath, refresh } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 import type { StockedInvestment } from '@/lib/types'
 
 export async function createStockedInvestment(data: {
@@ -18,7 +18,6 @@ export async function createStockedInvestment(data: {
   })
   if (error) return { data: null, error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { data: result as StockedInvestment, error: null }
 }
 
@@ -37,7 +36,6 @@ export async function updateStockedInvestment(id: string, data: {
   })
   if (error) return { data: null, error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { data: result as StockedInvestment, error: null }
 }
 
@@ -46,7 +44,6 @@ export async function deleteStockedInvestment(id: string): Promise<{ error: stri
   const { error } = await supabase.rpc('rpc_delete_stocked_investment', { p_id: id })
   if (error) return { error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { error: null }
 }
 

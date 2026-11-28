@@ -138,7 +138,6 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
           toast.success('تراکنش دستی با موفقیت ثبت شد.')
         }
         setModalOpen(false)
-        router.refresh()
       } catch {
         toast.error('خطایی در برقراری ارتباط با سرور رخ داد.')
       }
@@ -156,7 +155,6 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
         }
         toast.success('تراکنش با موفقیت حذف گردید.')
         setDeleteItem(null)
-        router.refresh()
       } catch {
         toast.error('خطا در حذف تراکنش.')
       }

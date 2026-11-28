@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath, refresh } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 import type { Demand } from '@/lib/types'
 
 export async function createDemand(data: {
@@ -18,7 +18,6 @@ export async function createDemand(data: {
   })
   if (error) return { data: null, error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { data: result as Demand, error: null }
 }
 
@@ -37,7 +36,6 @@ export async function updateDemand(id: string, data: {
   })
   if (error) return { data: null, error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { data: result as Demand, error: null }
 }
 
@@ -46,7 +44,6 @@ export async function deleteDemand(id: string): Promise<{ error: string | null }
   const { error } = await supabase.rpc('rpc_delete_demand', { p_id: id })
   if (error) return { error: error.message }
   revalidatePath('/dashboard', 'layout')
-  refresh()
   return { error: null }
 }
 

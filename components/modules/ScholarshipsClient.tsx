@@ -66,7 +66,6 @@ export function ScholarshipsClient({ data }: Props) {
         })
         if (error) { toast.error(error); return }
         toast.success(nextState ? 'بورس فروخته شد و به صندوق جاری اضافه شد.' : 'بورس به وضعیت فروخته نشده بازگشت.')
-        router.refresh()
       } catch {
         toast.error('خطا در تغییر وضعیت.')
       }
@@ -89,7 +88,6 @@ export function ScholarshipsClient({ data }: Props) {
           toast.success('بورس دانشگاه ایجاد شد.')
         }
         setModalOpen(false)
-        router.refresh()
       } catch { toast.error('خطایی رخ داد.') }
     })
   }
@@ -102,7 +100,6 @@ export function ScholarshipsClient({ data }: Props) {
         if (error) { toast.error(error); return }
         toast.success('بورس دانشگاه حذف شد.')
         setDeleteItem(null)
-        router.refresh()
       } catch { toast.error('خطا در حذف.') }
     })
   }

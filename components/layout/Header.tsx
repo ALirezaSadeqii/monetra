@@ -1,5 +1,7 @@
 'use client'
 
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
+
 interface HeaderProps {
   title: string
   onMenuClick: () => void
@@ -38,7 +40,8 @@ export function Header({ title, onMenuClick }: HeaderProps) {
         <h1 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>{title}</h1>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
+        <ThemeToggle />
         <div className="hidden sm:flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
           <span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--accent-green)' }} />
           آنلاین
