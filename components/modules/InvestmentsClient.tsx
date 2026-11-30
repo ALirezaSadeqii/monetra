@@ -11,6 +11,7 @@ import { Button, Input, Textarea, Select, FormField } from '@/components/ui/Form
 import { JalaliDateInput } from '@/components/ui/JalaliDateInput'
 import { EmptyState } from '@/components/ui/LoadingStates'
 import { formatJalaliDisplay, todayGregorian } from '@/lib/date'
+import { formatCurrency } from '@/lib/currency'
 import { createInvestment, updateInvestment, deleteInvestment } from '@/app/actions/investments'
 import type { Investment } from '@/lib/types'
 
@@ -19,13 +20,14 @@ interface Props { data: Investment[] }
 type FormData = {
   work_name: string
   quantity: string
+  currency: string
   date: string
   is_settled: string
   notes: string
 }
 
 function defaultForm(): FormData {
-  return { work_name: '', quantity: '', date: todayGregorian(), is_settled: 'false', notes: '' }
+  return { work_name: '', quantity: '', currency: 'USD', date: todayGregorian(), is_settled: 'false', notes: '' }
 }
 
 export function InvestmentsClient({ data }: Props) {
@@ -36,6 +38,7 @@ export function InvestmentsClient({ data }: Props) {
   const [deleteItem, setDeleteItem] = useState<Investment | null>(null)
   const [form, setForm] = useState<FormData>(defaultForm())
   const [search, setSearch] = useState('')
+  const [filterCurrency, setFilterCurrency] = useState<'all' | 'USD' | 'TRY'>('all')
   const [filterSettled, setFilterSettled] = useState<'all' | 'done' | 'not_done'>('all')
   const [isPending, startTransition] = useTransition()
 
@@ -49,7 +52,8 @@ export function InvestmentsClient({ data }: Props) {
       filterSettled === 'all' ||
       (filterSettled === 'done' && item.is_settled) ||
       (filterSettled === 'not_done' && !item.is_settled)
-    return matchSearch && matchSettled
+    const matchCurrency = filterCurrency === 'all' || item.currency === filterCurrency
+    return matchSearch && matchSettled && matchCurrency
   })
 
   const sel = useSelection(filtered.map(i => i.id))
@@ -71,7 +75,7 @@ export function InvestmentsClient({ data }: Props) {
   const openCreate = () => { setEditItem(null); setForm(defaultForm()); setModalOpen(true) }
   const openEdit = (item: Investment) => {
     setEditItem(item)
-    setForm({ work_name: item.work_name, quantity: String(item.quantity), date: item.date, is_settled: String(item.is_settled), notes: item.notes || '' })
+    setForm({ work_name: item.work_name, quantity: String(item.quantity), currency: item.currency, date: item.date, is_settled: String(item.is_settled), notes: item.notes || '' })
     setModalOpen(true)
   }
 
@@ -82,6 +86,7 @@ export function InvestmentsClient({ data }: Props) {
         const fd = new FormData()
         fd.set('work_name', item.work_name)
         fd.set('quantity', String(item.quantity))
+        fd.set('currency', item.currency)
         fd.set('date', item.date)
         fd.set('is_settled', String(nextState))
         if (item.notes) fd.set('notes', item.notes)
@@ -105,6 +110,7 @@ export function InvestmentsClient({ data }: Props) {
       const fd = new FormData()
       fd.set('work_name', form.work_name)
       fd.set('quantity', form.quantity)
+      fd.set('currency', form.currency)
       fd.set('date', form.date)
       fd.set('is_settled', form.is_settled)
       fd.set('notes', form.notes)
@@ -158,6 +164,11 @@ export function InvestmentsClient({ data }: Props) {
           <option value="done">تسویه شده</option>
           <option value="not_done">تسویه نشده</option>
         </Select>
+        <Select value={filterCurrency} onChange={e => setFilterCurrency(e.target.value as typeof filterCurrency)} className="sm:w-28">
+          <option value="all">همه ارزها</option>
+          <option value="USD">USD</option>
+          <option value="TRY">TRY</option>
+        </Select>
         <Button onClick={openCreate} variant="primary" className="flex-shrink-0">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -178,7 +189,7 @@ export function InvestmentsClient({ data }: Props) {
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
                     <th className="px-3 py-3 w-10" style={{ background: 'var(--bg-elevated)' }}><SelectAllCheck sel={sel} /></th>
-                    {['نام کار', 'تعداد/مقدار', 'تاریخ', 'وضعیت (کلیک برای تغییر)', 'عملیات'].map(h => (
+                    {['نام کار', 'تعداد/مقدار', 'ارز', 'تاریخ', 'وضعیت (کلیک برای تغییر)', 'عملیات'].map(h => (
                       <th key={h} className="px-4 py-3 text-xs font-semibold text-right" style={{ color: 'var(--text-muted)', background: 'var(--bg-elevated)' }}>
                         {h}
                       </th>
@@ -195,8 +206,9 @@ export function InvestmentsClient({ data }: Props) {
                         {item.notes && <div className="text-xs mt-0.5 truncate max-w-48" style={{ color: 'var(--text-muted)' }}>{item.notes}</div>}
                       </td>
                       <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-secondary)', direction: 'ltr', textAlign: 'right' }}>
-                        {Number(item.quantity).toLocaleString('en-US')}
+                        {formatCurrency(Number(item.quantity), item.currency)}
                       </td>
+                      <td className="px-4 py-3"><Badge variant={item.currency === 'USD' ? 'blue' : 'warning'}>{item.currency}</Badge></td>
                       <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
                         {formatJalaliDisplay(item.date)}
                       </td>
@@ -263,7 +275,7 @@ export function InvestmentsClient({ data }: Props) {
                     <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                       <span>{formatJalaliDisplay(item.date)}</span>
                       <span className="mx-2">·</span>
-                      <span>{Number(item.quantity).toLocaleString('en-US')}</span>
+                      <span>{formatCurrency(Number(item.quantity), item.currency)}</span>
                     </div>
                     <div className="flex gap-2">
                       <button onClick={() => openEdit(item)} className="px-3 py-1.5 rounded-lg text-xs" style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>ویرایش</button>
@@ -286,6 +298,13 @@ export function InvestmentsClient({ data }: Props) {
 
           <FormField label="تعداد / مقدار" required id="quantity">
             <Input id="quantity" type="number" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))} placeholder="0" step="any" min="0" required />
+          </FormField>
+
+          <FormField label="ارز" required id="currency">
+            <Select id="currency" value={form.currency} onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}>
+              <option value="USD">دلار (USD)</option>
+              <option value="TRY">لیر (TRY)</option>
+            </Select>
           </FormField>
 
           <JalaliDateInput value={form.date} onChange={d => setForm(f => ({ ...f, date: d }))} label="تاریخ" required />

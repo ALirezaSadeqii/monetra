@@ -14,6 +14,7 @@ export interface Investment {
   id: string
   work_name: string
   quantity: number
+  currency: Currency
   date: string
   is_settled: boolean
   notes: string | null

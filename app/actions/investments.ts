@@ -4,6 +4,12 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { Investment } from '@/lib/types'
 
+function parseCurrency(formData: FormData): 'TRY' | 'USD' {
+  const c = formData.get('currency')
+  if (c !== 'TRY' && c !== 'USD') throw new Error('Invalid currency')
+  return c
+}
+
 export async function createInvestment(formData: FormData) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -12,6 +18,7 @@ export async function createInvestment(formData: FormData) {
   const { error } = await supabase.from('investments').insert({
     work_name: formData.get('work_name') as string,
     quantity: parseFloat(formData.get('quantity') as string),
+    currency: parseCurrency(formData),
     date: formData.get('date') as string,
     is_settled: formData.get('is_settled') === 'true',
     notes: formData.get('notes') as string || null,
@@ -29,6 +36,7 @@ export async function updateInvestment(id: string, formData: FormData) {
   const { error } = await supabase.from('investments').update({
     work_name: formData.get('work_name') as string,
     quantity: parseFloat(formData.get('quantity') as string),
+    currency: parseCurrency(formData),
     date: formData.get('date') as string,
     is_settled: formData.get('is_settled') === 'true',
     notes: formData.get('notes') as string || null,
