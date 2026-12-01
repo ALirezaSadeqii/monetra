@@ -199,7 +199,7 @@ export function InvestmentsClient({ data }: Props) {
                 <tbody>
                   {filtered.map((item, i) => (
                     <tr key={item.id} style={{ borderBottom: i < filtered.length - 1 ? '1px solid var(--border)' : 'none' }}
-                      className="transition-colors hover:bg-white/[0.02]">
+                      className="transition-colors hover:bg-[var(--bg-card-hover)]">
                       <td className="px-3 py-3 w-10"><RowCheck sel={sel} id={item.id} /></td>
                       <td className="px-4 py-3">
                         <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{item.work_name}</div>

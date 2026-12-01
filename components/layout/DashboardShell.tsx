@@ -13,7 +13,7 @@ interface DashboardShellProps {
 export function DashboardShell({ children, userEmail }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const pathname = usePathname()
-  const title = pageTitles[pathname] || 'مدیریت مالی'
+  const title = pageTitles[pathname] || 'مدیریت همراه دانشجو'
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: 'var(--bg-base)' }}>

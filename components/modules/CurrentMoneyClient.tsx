@@ -204,7 +204,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
         <div
           className="rounded-2xl p-5 border relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, rgba(17,24,39,0.95), rgba(15,30,60,0.85))',
+            background: 'linear-gradient(135deg, var(--bg-card), var(--accent-navy))',
             borderColor: 'var(--border)',
           }}
         >
@@ -228,13 +228,13 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
           <div className="flex justify-between items-center text-xs pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>کل واریزی‌ها: </span>
-              <span className="font-semibold text-emerald-400 font-mono">
+              <span className="font-semibold font-mono" style={{ color: 'var(--accent-green)' }}>
                 {formatCurrency(Number(usdSummary.total_income), 'USD')}
               </span>
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>کل برداشت ها: </span>
-              <span className="font-semibold text-rose-400 font-mono">
+              <span className="font-semibold font-mono" style={{ color: 'var(--accent-red)' }}>
                 {formatCurrency(Number(usdSummary.total_expense), 'USD')}
               </span>
             </div>
@@ -245,7 +245,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
         <div
           className="rounded-2xl p-5 border relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, rgba(17,24,39,0.95), rgba(15,30,60,0.85))',
+            background: 'linear-gradient(135deg, var(--bg-card), var(--accent-navy))',
             borderColor: 'var(--border)',
           }}
         >
@@ -269,13 +269,13 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
           <div className="flex justify-between items-center text-xs pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>کل واریزی‌ها: </span>
-              <span className="font-semibold text-emerald-400 font-mono">
+              <span className="font-semibold font-mono" style={{ color: 'var(--accent-green)' }}>
                 {formatCurrency(Number(trySummary.total_income), 'TRY')}
               </span>
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>کل برداشت ها: </span>
-              <span className="font-semibold text-rose-400 font-mono">
+              <span className="font-semibold font-mono" style={{ color: 'var(--accent-red)' }}>
                 {formatCurrency(Number(trySummary.total_expense), 'TRY')}
               </span>
             </div>
@@ -363,7 +363,7 @@ export function CurrentMoneyClient({ initialTransactions, initialSummaries }: Pr
                       <tr
                         key={item.id}
                         style={{ borderBottom: i < filtered.length - 1 ? '1px solid var(--border)' : 'none' }}
-                        className="hover:bg-white/[0.02] transition-colors"
+                        className="hover:bg-[var(--bg-card-hover)] transition-colors"
                       >
                       <td className="px-3 py-3 w-10">{isManual ? <RowCheck sel={sel} id={item.id} /> : null}</td>
                         <td className="px-4 py-3.5">

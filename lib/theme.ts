@@ -12,9 +12,9 @@ export function applyTheme() {
   try {
     t = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'
     pal = JSON.parse(localStorage.getItem('palette') || 'null')
-  } catch {}
+  } catch { }
   d.dataset.theme = t
-  ;['--accent-blue', '--accent-blue-light', '--accent-blue-dim', '--accent-navy', ...Object.keys(BASES.dark)].forEach(k => d.style.removeProperty(k))
+    ;['--accent-blue', '--accent-blue-light', '--accent-blue-dim', '--accent-navy', ...Object.keys(BASES.dark)].forEach(k => d.style.removeProperty(k))
   if (!pal) return
   if (pal.primary) {
     d.style.setProperty('--accent-blue', pal.primary)

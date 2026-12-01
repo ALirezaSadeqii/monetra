@@ -230,7 +230,7 @@ export function DashboardClient({
         <div
           className="rounded-2xl p-5 border relative overflow-hidden flex flex-col justify-between"
           style={{
-            background: 'linear-gradient(145deg, #111827, #0f1e3c)',
+            background: 'linear-gradient(145deg, var(--bg-card), var(--accent-navy))',
             borderColor: 'var(--border)',
           }}
         >
@@ -269,7 +269,7 @@ export function DashboardClient({
                 ↓
               </div>
             </div>
-            <div className="text-2xl font-bold font-mono mt-1 text-emerald-400">
+            <div className="text-2xl font-bold font-mono mt-1" style={{ color: 'var(--accent-green)' }}>
               {formatCurrency(Number(currentSummary.total_income), selectedCurrency)}
             </div>
           </div>
@@ -292,7 +292,7 @@ export function DashboardClient({
                 ↑
               </div>
             </div>
-            <div className="text-2xl font-bold font-mono mt-1 text-rose-400">
+            <div className="text-2xl font-bold font-mono mt-1" style={{ color: 'var(--accent-red)' }}>
               {formatCurrency(Number(currentSummary.total_expense), selectedCurrency)}
             </div>
           </div>
@@ -357,8 +357,8 @@ export function DashboardClient({
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.6} />
-                  <XAxis dataKey="name" stroke="#8fa3cc" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#8fa3cc" fontSize={11} tickLine={false} />
+                  <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
+                  <YAxis stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
                   <Tooltip contentStyle={tooltipStyle} formatter={fmt} />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                   <Bar dataKey="درآمد" fill="#10b981" radius={[4, 4, 0, 0]} />
@@ -398,8 +398,8 @@ export function DashboardClient({
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.6} />
-                  <XAxis dataKey="name" stroke="#8fa3cc" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#8fa3cc" fontSize={11} tickLine={false} />
+                  <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
+                  <YAxis stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
                   <Tooltip contentStyle={tooltipStyle} formatter={fmt} />
                   <Area
                     type="monotone"
@@ -514,8 +514,8 @@ export function DashboardClient({
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={pipelineData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.6} />
-                  <XAxis dataKey="name" stroke="#8fa3cc" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#8fa3cc" fontSize={11} tickLine={false} />
+                  <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
+                  <YAxis stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
                   <Tooltip contentStyle={tooltipStyle} formatter={fmt} />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                   <Bar dataKey="تکمیل‌شده" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
@@ -550,8 +550,8 @@ export function DashboardClient({
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={cumulativeData} margin={{ top: 10, right: 16, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.6} />
-                <XAxis dataKey="date" stroke="#8fa3cc" fontSize={11} tickLine={false} />
-                <YAxis stroke="#8fa3cc" fontSize={11} tickLine={false} />
+                <XAxis dataKey="date" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
+                <YAxis stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
                 <ReferenceLine y={0} stroke="#64748b" strokeDasharray="4 4" />
                 <Tooltip contentStyle={tooltipStyle} formatter={fmt} />
                 <Line
@@ -591,7 +591,7 @@ export function DashboardClient({
             {filteredRecent.map(tx => {
               const isIncome = tx.type === 'income'
               return (
-                <div key={tx.id} className="p-4 flex items-center justify-between hover:bg-white/[0.01] transition-colors">
+                <div key={tx.id} className="p-4 flex items-center justify-between hover:bg-[var(--bg-card-hover)] transition-colors">
                   <div className="flex items-center gap-3">
                     <div
                       className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm"
