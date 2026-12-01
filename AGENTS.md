@@ -91,6 +91,7 @@ Maintain these domain rules whenever modifying schema, RPCs, or actions:
   - `withdrawals`: Always creates/updates an `expense` transaction immediately.
   - Manual transactions (`source_type = 'manual'`): Only manual transactions may be edited or deleted directly via `rpc_update_manual_transaction` / `rpc_delete_manual_transaction`.
 - **Standalone Utility Table (`public.heartbeat`)**: Single column `last_ping TIMESTAMPTZ NOT NULL DEFAULT now()`. Unrelated to financial tables; updated only by GitHub Actions using `service_role`.
+- **Manual Backup (`public.app_backups`)**: Single-row (`id = 1`) JSONB snapshot of all 6 data tables, managed only via `rpc_take_backup` / `rpc_get_backup_info` / `rpc_restore_backup` (`SECURITY DEFINER`, `authenticated` only; no direct table grants). Restore is one atomic transaction that overwrites all data. When adding or changing a data table, update these RPCs (`supabase/migrations/008_manual_backup.sql`) so backups stay complete. Backup JSON files contain all financial data — never commit them (`backup_*.json` is gitignored).
 - **Idempotent Migrations Required**: `scripts/migrate.js` executes **every** `.sql` file in `supabase/migrations/` in sorted order on each run. Every migration file **must** be safely re-runnable (`CREATE TABLE IF NOT EXISTS`, `CREATE OR REPLACE FUNCTION`, `DROP ... IF EXISTS`, `ADD COLUMN IF NOT EXISTS`, `INSERT ... WHERE NOT EXISTS`).
 - **Keep Types in Sync**: After any schema change, update `lib/types_db.ts` (via `npm run db:gen-types` or matching edits) and `lib/types.ts` as needed.
 

@@ -39,6 +39,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_backups: {
+        Row: {
+          counts: Json
+          created_at: string
+          data: Json
+          id: number
+        }
+        Insert: {
+          counts: Json
+          created_at?: string
+          data: Json
+          id?: number
+        }
+        Update: {
+          counts?: Json
+          created_at?: string
+          data?: Json
+          id?: number
+        }
+        Relationships: []
+      }
       demands: {
         Row: {
           created_at: string

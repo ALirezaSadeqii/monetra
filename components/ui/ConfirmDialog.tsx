@@ -7,10 +7,11 @@ interface ConfirmDialogProps {
   title: string
   message: string
   confirmLabel?: string
+  loadingLabel?: string
   isLoading?: boolean
 }
 
-export function ConfirmDialog({ isOpen, onClose, onConfirm, title, message, confirmLabel = 'حذف', isLoading }: ConfirmDialogProps) {
+export function ConfirmDialog({ isOpen, onClose, onConfirm, title, message, confirmLabel = 'حذف', loadingLabel = 'در حال حذف...', isLoading }: ConfirmDialogProps) {
   if (!isOpen) return null
 
   return (
@@ -42,7 +43,7 @@ export function ConfirmDialog({ isOpen, onClose, onConfirm, title, message, conf
               className="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all disabled:opacity-60"
               style={{ background: 'var(--accent-red)', color: '#fff' }}
             >
-              {isLoading ? 'در حال حذف...' : confirmLabel}
+              {isLoading ? loadingLabel : confirmLabel}
             </button>
             <button
               onClick={onClose}

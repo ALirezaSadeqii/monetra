@@ -63,3 +63,6 @@ next-env.d.ts
 *.swo
 *~
 
+
+# Manual backups (contain all financial data)
+backup_*.json

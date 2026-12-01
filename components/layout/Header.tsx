@@ -15,6 +15,7 @@ const pageTitles: Record<string, string> = {
   '/dashboard/scholarships': 'بورس دانشگاه',
   '/dashboard/withdrawals': 'برداشت ها',
   '/dashboard/current-money': 'صندوق جاری',
+  '/dashboard/backup': 'پشتیبان‌گیری',
 }
 
 export function Header({ title, onMenuClick }: HeaderProps) {
