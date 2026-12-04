@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fa" dir="rtl" className="h-full" suppressHydrationWarning>
+    <html lang="fa" dir="rtl" data-theme="light" className="h-full" suppressHydrationWarning>
       <head>
         <script src="/theme-init.js" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

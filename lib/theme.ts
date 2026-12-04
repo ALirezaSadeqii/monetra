@@ -5,25 +5,28 @@ const BASES = {
 
 const mix = (a: string, p: number, b: string) => `color-mix(in srgb, ${a} ${p}%, ${b})`
 
+export const DEFAULT_THEME = 'light' as const
+export const DEFAULT_PALETTE = { primary: '#059669', secondary: '#065f46' } as const
+
 export function applyTheme() {
   const d = document.documentElement
-  let t: 'dark' | 'light' = 'dark'
+  let t: 'dark' | 'light' = DEFAULT_THEME
   let pal: { primary?: string; secondary?: string } | null = null
   try {
-    t = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'
+    t = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
     pal = JSON.parse(localStorage.getItem('palette') || 'null')
   } catch { }
+  const activePal = pal ?? DEFAULT_PALETTE
   d.dataset.theme = t
     ;['--accent-blue', '--accent-blue-light', '--accent-blue-dim', '--accent-navy', ...Object.keys(BASES.dark)].forEach(k => d.style.removeProperty(k))
-  if (!pal) return
-  if (pal.primary) {
-    d.style.setProperty('--accent-blue', pal.primary)
-    d.style.setProperty('--accent-blue-light', t === 'light' ? pal.primary : mix(pal.primary, 70, '#ffffff'))
-    d.style.setProperty('--accent-blue-dim', mix(pal.primary, t === 'light' ? 18 : 28, t === 'light' ? '#ffffff' : '#111827'))
+  if (activePal.primary) {
+    d.style.setProperty('--accent-blue', activePal.primary)
+    d.style.setProperty('--accent-blue-light', t === 'light' ? activePal.primary : mix(activePal.primary, 70, '#ffffff'))
+    d.style.setProperty('--accent-blue-dim', mix(activePal.primary, t === 'light' ? 18 : 28, t === 'light' ? '#ffffff' : '#111827'))
   }
-  if (pal.secondary) {
+  if (activePal.secondary) {
     const b = BASES[t]
-    for (const [k, [base, pct]] of Object.entries(b)) d.style.setProperty(k, mix(pal.secondary, pct, base))
-    d.style.setProperty('--accent-navy', mix(pal.secondary, 30, b['--bg-base'][0]))
+    for (const [k, [base, pct]] of Object.entries(b)) d.style.setProperty(k, mix(activePal.secondary, pct, base))
+    d.style.setProperty('--accent-navy', mix(activePal.secondary, 30, b['--bg-base'][0]))
   }
 }

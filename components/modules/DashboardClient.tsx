@@ -161,6 +161,36 @@ export function DashboardClient({
   const hasPipelineData = pipelineData.some(d => d.تکمیل‌شده > 0 || d.درانتظار > 0)
   const totalPending = pipelineData.reduce((s, d) => s + d.درانتظار, 0)
 
+  // Total money across all buckets (no double-counting: settled/released/sold items are already in Current Money)
+  const totalMoneyBreakdown = useMemo(() => {
+    const currentMoney = Number(currentSummary.balance)
+    const totalInvestments = investments
+      .filter(i => i.currency === selectedCurrency)
+      .reduce((s, i) => s + Number(i.quantity), 0)
+    const pendingStocked = stockedInvestments
+      .filter(i => i.currency === selectedCurrency && !i.is_released)
+      .reduce((s, i) => s + Number(i.price), 0)
+    const pendingDemands = demands
+      .filter(i => i.currency === selectedCurrency && !i.is_settled)
+      .reduce((s, i) => s + Number(i.price), 0)
+    const pendingScholarships = scholarships
+      .filter(i => i.currency === selectedCurrency && !i.is_sold)
+      .reduce((s, i) => s + Number(i.price), 0)
+
+    const total = currentMoney + totalInvestments + pendingStocked + pendingDemands + pendingScholarships
+
+    return {
+      total,
+      parts: [
+        { label: 'صندوق جاری', value: currentMoney },
+        { label: 'سرمایه‌گذاری', value: totalInvestments },
+        { label: 'سرمایه stock (در انتظار)', value: pendingStocked },
+        { label: 'مطالبات (تسویه‌نشده)', value: pendingDemands },
+        { label: 'بورس دانشگاه (فروش‌نرفته)', value: pendingScholarships },
+      ],
+    }
+  }, [currentSummary.balance, investments, stockedInvestments, demands, scholarships, selectedCurrency])
+
   // 3. Cumulative balance over time (Line Chart)
   const cumulativeData = useMemo(() => {
     const byDate = new Map<string, number>()
@@ -221,6 +251,60 @@ export function DashboardClient({
           >
             لیر ترکیه (₺)
           </button>
+        </div>
+      </div>
+
+      {/* Total Money (Grand Total across all modules) */}
+      <div
+        className="rounded-2xl p-5 border relative overflow-hidden"
+        style={{
+          background: 'linear-gradient(135deg, var(--bg-card) 0%, var(--accent-navy) 100%)',
+          borderColor: 'var(--border)',
+        }}
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                کل دارایی (مجموع کل سرمایه)
+              </span>
+              <span
+                className="text-xs px-2 py-0.5 rounded-full font-bold"
+                style={{ background: 'var(--accent-blue-dim)', color: 'var(--accent-blue-light)' }}
+              >
+                {selectedCurrency}
+              </span>
+            </div>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              مجموع صندوق جاری، صندوق سرمایه‌گذاری، سرمایه stock، مطالبات و بورس دانشگاه
+            </p>
+          </div>
+          <div
+            className="text-3xl font-extrabold font-mono"
+            style={{ color: totalMoneyBreakdown.total >= 0 ? 'var(--accent-blue-light)' : 'var(--accent-red)' }}
+          >
+            {formatCurrency(totalMoneyBreakdown.total, selectedCurrency)}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-4 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
+          {totalMoneyBreakdown.parts.map(part => (
+            <div
+              key={part.label}
+              className="rounded-xl px-3 py-2"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+            >
+              <div className="text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
+                {part.label}
+              </div>
+              <div
+                className="text-sm font-bold font-mono mt-0.5"
+                style={{ color: part.value < 0 ? 'var(--accent-red)' : 'var(--text-primary)' }}
+              >
+                {formatCurrency(part.value, selectedCurrency)}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useSyncExternalStore } from 'react'
-import { applyTheme } from '@/lib/theme'
+import { applyTheme, DEFAULT_PALETTE } from '@/lib/theme'
 
 
 type Palette = { primary?: string; secondary?: string } | null
@@ -11,7 +11,7 @@ function subscribe(cb: () => void) {
   obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   return () => obs.disconnect()
 }
-const getSnapshot = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+const getSnapshot = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 
 const PRESETS: { name: string; primary: string; secondary: string }[] = [
   { name: 'آبی', primary: '#2563eb', secondary: '#1e40af' },
@@ -31,7 +31,7 @@ function savePalette(p: Palette) {
 }
 
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, () => 'dark')
+  const theme = useSyncExternalStore(subscribe, getSnapshot, () => 'light')
   const [open, setOpen] = useState(false)
   const [pal, setPal] = useState<Palette>(null)
 
@@ -88,7 +88,7 @@ export function ThemeToggle() {
                     className="h-9 rounded-full border-2"
                     style={{
                       background: `linear-gradient(135deg, ${p.primary} 50%, ${p.secondary} 50%)`,
-                      borderColor: pal?.primary === p.primary ? 'var(--text-primary)' : 'transparent',
+                      borderColor: (pal?.primary ?? DEFAULT_PALETTE.primary) === p.primary ? 'var(--text-primary)' : 'transparent',
                     }}
                     aria-label={p.name}
                   />
@@ -96,7 +96,7 @@ export function ThemeToggle() {
               </div>
             </div>
 
-            {([['primary', 'رنگ اصلی (دکمه‌ها و تأکید)', '#2563eb'], ['secondary', 'رنگ فرعی (پس‌زمینه و کارت‌ها)', '#1e40af']] as const).map(([key, label, def]) => (
+            {([['primary', 'رنگ اصلی (دکمه‌ها و تأکید)', DEFAULT_PALETTE.primary], ['secondary', 'رنگ فرعی (پس‌زمینه و کارت‌ها)', DEFAULT_PALETTE.secondary]] as const).map(([key, label, def]) => (
               <label key={key} className="flex items-center justify-between gap-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
                 {label}
                 <input

@@ -124,11 +124,13 @@ export function DemandsClient({ data, sectionTitle, createLabel, settledLabel, n
   // USD total first
   const usdSettled = filtered.filter(i => i.currency === 'USD' && i.is_settled).reduce((s, i) => s + Number(i.price), 0)
   const trySettled = filtered.filter(i => i.currency === 'TRY' && i.is_settled).reduce((s, i) => s + Number(i.price), 0)
+  const usdUnsettled = filtered.filter(i => i.currency === 'USD' && !i.is_settled).reduce((s, i) => s + Number(i.price), 0)
+  const tryUnsettled = filtered.filter(i => i.currency === 'TRY' && !i.is_settled).reduce((s, i) => s + Number(i.price), 0)
 
   return (
     <div className="space-y-4">
       {/* Stats (USD First) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>{settledLabel} (دلار)</div>
           <div className="text-lg font-bold" style={{ color: 'var(--accent-green)' }}>{formatCurrency(usdSettled, 'USD')}</div>
@@ -136,6 +138,14 @@ export function DemandsClient({ data, sectionTitle, createLabel, settledLabel, n
         <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>{settledLabel} (لیر)</div>
           <div className="text-lg font-bold" style={{ color: 'var(--accent-blue-light)' }}>{formatCurrency(trySettled, 'TRY')}</div>
+        </div>
+        <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>{notSettledLabel} (دلار)</div>
+          <div className="text-lg font-bold" style={{ color: 'var(--accent-gold)' }}>{formatCurrency(usdUnsettled, 'USD')}</div>
+        </div>
+        <div className="rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>{notSettledLabel} (لیر)</div>
+          <div className="text-lg font-bold" style={{ color: 'var(--accent-gold)' }}>{formatCurrency(tryUnsettled, 'TRY')}</div>
         </div>
         <div className="col-span-2 sm:col-span-1 rounded-xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>کل رکوردها</div>
